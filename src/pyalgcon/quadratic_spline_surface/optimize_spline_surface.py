@@ -945,9 +945,9 @@ def optimize_twelve_split_spline_surface(
     # Update variables
     # TODO: check if below need to be deep copied or not...
     # It seems fine to just reassigned variable namings
-    optimized_vertex_position: MatrixNx3f = vertex_positions.copy()
-    optimized_vertex_gradients: MatrixNx2x3 = vertex_gradients.copy()
-    optimized_edge_gradients: MatrixNx3x3f = edge_gradients.copy()
+    optimized_vertex_position: MatrixNx3f = vertex_positions
+    optimized_vertex_gradients: MatrixNx2x3 = vertex_gradients
+    optimized_edge_gradients: MatrixNx3x3f = edge_gradients
     update_position_variables(
         optimized_variable_values, variable_vertices, optimized_vertex_position)
     update_vertex_gradient_variables(
@@ -959,7 +959,7 @@ def optimize_twelve_split_spline_surface(
                                    he_to_corner,
                                    optimized_edge_gradients)
 
-    optimized_V: MatrixNx3f = optimized_vertex_position.copy()
+    optimized_V: MatrixNx3f = optimized_vertex_position
 
     return optimized_V, optimized_vertex_gradients, optimized_edge_gradients
 
