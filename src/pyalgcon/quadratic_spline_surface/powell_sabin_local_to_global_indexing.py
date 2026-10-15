@@ -343,9 +343,10 @@ def generate_twelve_split_variable_value_vector(
         vertex_positions: MatrixNx3f,
         vertex_gradients: MatrixNx2x3,
         edge_gradients: MatrixNx3x3f,
-        variable_vertices: list[int],
-        variable_edges: list[int],
-        halfedge: Halfedge, he_to_corner: list[tuple[Index, Index]]) -> Vector1D:
+        variable_vertices: Vector1D,
+        variable_edges: Vector1D,
+        halfedge: Halfedge,
+        he_to_corner: list[tuple[Index, Index]]) -> Vector1D:
     """
     Used in optimize_spline_surface.py
 

@@ -11,16 +11,15 @@ from cholespy import CholeskySolverD, MatrixType
 from scipy.sparse import csr_matrix
 
 from pyalgcon.core.affine_manifold import AffineManifold, EdgeManifoldChart
-from pyalgcon.core.common import (COLS, ROWS, Index, Matrix2x2f, Matrix2x3r,
-                                  Matrix3x2f, Matrix3x2r, Matrix3x2x2f,
+from pyalgcon.core.common import (COLS, ROWS, Index, Matrix2x3r, Matrix3x2f,
+                                  Matrix3x2x2f, Matrix3x2x3f, Matrix3x3f,
                                   Matrix12x3f, Matrix12x12r, Matrix36x36f,
                                   MatrixNx2x3, MatrixNx3, MatrixNx3f,
                                   MatrixNx3x2x3, MatrixNx3x3f, MatrixXf,
-                                  MatrixXi, PlanarPoint, PlanarPoint1d,
-                                  SpatialVector, SpatialVector1d,
+                                  MatrixXi, SpatialVector, SpatialVector1d,
                                   TwelveSplitGradient, TwelveSplitHessian,
-                                  Vector1D, Vector2D, Vector3f, Vector12f,
-                                  Vector36f, VectorX, find_face_vertex_index,
+                                  Vector1D, Vector3f, Vector36f, VectorX,
+                                  find_face_vertex_index,
                                   index_vector_complement)
 from pyalgcon.core.halfedge import Halfedge
 from pyalgcon.quadratic_spline_surface.compute_local_twelve_split_hessian import (
@@ -31,8 +30,7 @@ from pyalgcon.quadratic_spline_surface.position_data import (
     compute_edge_midpoint_with_gradient, generate_affine_manifold_corner_data,
     generate_affine_manifold_midpoint_data)
 from pyalgcon.quadratic_spline_surface.powell_sabin_local_to_global_indexing import (
-    build_face_variable_vector, build_variable_edge_indices_map,
-    build_variable_vertex_indices_map,
+    build_variable_edge_indices_map, build_variable_vertex_indices_map,
     generate_local_edge_gradient_variable_index,
     generate_local_vertex_gradient_variable_index,
     generate_local_vertex_position_variable_index,
@@ -80,6 +78,20 @@ class LocalHessianData:
 
     NOTE: do not call this constructor directly. Instead, call generate_local_hessian_data()
       to construct a LocalHessianData object.
+
+    :param H_f: position fit hessian
+    :type H_f: Matrix12x12r
+    :param H_s: local smoothness hessian
+    :type H_s: Matrix12x12r
+    :param H_p: planar fitting term
+    :type H_p: Matrix36x36f
+
+    :param w_f: fitting term weight
+    :type w_f: float
+    :param w_s: smoothing weight
+    :type w_s: float
+    :param w_p: planarity term weight
+    :type w_p: float
     """
     __slots__ = ("H_f", "H_s", "H_p", "w_f", "w_s", "w_p")
 
@@ -115,12 +127,6 @@ class LocalHessianData:
         denote that they are not params since I used param so that they appear when 
         hovering over the method.
 
-        :param H_f: shape (12, 12)
-        :param H_s: shape (12, 12)
-        :param H_p: shape (36, 36)
-        :param w_f: float
-        :param w_s: float
-        :param w_p: float
         :return cls(H_f, H_s, H_p, w_f, w_s, w_p):
         """
         # TODO This could be placed inside its class and serve as a constructor of some sort
@@ -174,13 +180,20 @@ class LocalDOFData:
     Structure for the energy quadratic local degree of freedom data
 
     NOTE: use generate_local_dof_data to construct a LocalDOFData object
+
+    :param r_alpha_0: initial local DOF
+    :type r_alpha_0: Matrix12x3f
+    :param r_alpha: local DOF
+    :type r_alpha: Matrix12x3f
+    :param r_alpha_flat: flattened local DOF 
+    :type r_alpha_flat: Vector36f
     """
     __slots__ = ("r_alpha_0", "r_alpha", "r_alpha_flat")
 
     def __init__(self,
-                 r_alpha_0: Matrix12x3f,  # shape (12, 3)
-                 r_alpha: Matrix12x3f,  # shape (12, 3)
-                 r_alpha_flat: Vector36f,  # shape (36, )
+                 r_alpha_0: Matrix12x3f,
+                 r_alpha: Matrix12x3f,
+                 r_alpha_flat: Vector36f,
                  ) -> None:
         """
         Default constructor for LocalDOFData.
@@ -347,9 +360,14 @@ def compute_local_twelve_split_energy_quadratic(local_hessian_data: LocalHessian
     return local_energy, local_derivatives, local_hessian
 
 
-def shift_array(arr_ref: list, shift: int) -> None:
+def shift_array(arr_ref: list | np.ndarray, shift: int) -> None:
     """
     Helper function to cyclically shift an array of three elements.
+
+    :param arr_ref: array of length 3 to shift
+    :type arr_ref: list | np.ndarray
+    :param shift: amount to shift by
+    :type shift: int
 
     NOTE: performs DEEP copy and then shifts. So good for basic 
     datatypes but not something like list[np.ndarray] for performance reasons.
@@ -365,17 +383,17 @@ def shift_array(arr_ref: list, shift: int) -> None:
 
 
 def shift_local_energy_quadratic_vertices(
-        vertex_positions_T_ref: list[SpatialVector1d],
-        vertex_gradients_T_ref: list[Matrix2x3r],
-        edge_gradients_T_ref: list[SpatialVector1d],
-        initial_vertex_positions_T_ref: list[SpatialVector1d],
-        face_vertex_uv_positions_ref: list[PlanarPoint],
-        corner_to_corner_uv_positions_ref: list[Matrix2x2f],
+        vertex_positions_T_ref: Matrix3x3f,
+        vertex_gradients_T_ref: Matrix3x2x3f,
+        edge_gradients_T_ref: Matrix3x3f,
+        initial_vertex_positions_T_ref: Matrix3x3f,
+        face_vertex_uv_positions_ref: Matrix3x2f,
+        corner_to_corner_uv_positions_ref: Matrix3x2x2f,
         reverse_edge_orientations_ref: list[bool],
         is_cone_ref: list[bool],
         is_cone_adjacent_ref: list[bool],
-        face_global_vertex_indices_ref: list[int],
-        face_global_edge_indices_ref: list[int],
+        face_global_vertex_indices_ref: Vector3f,
+        face_global_edge_indices_ref: Vector3f,
         shift: int) -> None:
     """
     Method to cyclically shift the indexing of all energy quadratic data arrays
@@ -403,16 +421,16 @@ def shift_local_energy_quadratic_vertices(
 def compute_twelve_split_energy_quadratic(
         vertex_positions: MatrixNx3f,
         vertex_gradients: MatrixNx2x3,
-        edge_gradients: MatrixNx3x3f,  # list[SpatialVector1d] of length 3
+        edge_gradients: MatrixNx3x3f,
         global_vertex_indices: Vector1D,
-        global_edge_indices: MatrixNx3f,  # list[int] of length 3
+        global_edge_indices: MatrixNx3f,
         initial_vertex_positions: MatrixNx3f,
-        initial_face_normals: MatrixNx3f,  # matrix
+        initial_face_normals: MatrixNx3f,
         manifold: AffineManifold,
         optimization_params: OptimizationParameters,
         num_variable_vertices: int,
         num_variable_edges: int
-) -> tuple[float, Vector2D, csr_matrix, CholeskySolverD]:
+) -> tuple[float, Vector1D, csr_matrix, CholeskySolverD]:
     """
     Compute the energy system for a twelve-split spline.
 
@@ -452,23 +470,21 @@ def compute_twelve_split_energy_quadratic(
     # TODO: batch these for each section...
     for face_index in range(num_faces):
         # Bundle relevant global variables into per face local vectors (all list of length 3)
-        initial_vertex_positions_T: MatrixNx3f = initial_vertex_positions_all[face_index]
-        vertex_positions_T: MatrixNx3f = vertex_positions_all[face_index]
-        edge_gradients_T: MatrixNx3f = edge_gradients[face_index]
-        vertex_gradients_T: MatrixNx2x3 = vertex_gradients_all[face_index]
-        assert len(initial_vertex_positions_T) == 3 and initial_vertex_positions_T[0].shape == (3, )
-        assert len(vertex_positions_T) == 3 and vertex_positions_T[0].shape == (3, )
-        assert len(edge_gradients_T) == 3
-        assert len(vertex_gradients_T) == 3 and vertex_gradients_T[0].shape == (2, 3)
+        initial_vertex_positions_T: Matrix3x3f = initial_vertex_positions_all[face_index]
+        vertex_positions_T: Matrix3x3f = vertex_positions_all[face_index]
+        edge_gradients_T: Matrix3x3f = edge_gradients[face_index]
+        vertex_gradients_T: Matrix3x2x3f = vertex_gradients_all[face_index]
+        assert initial_vertex_positions_T.shape == (3, 3)
+        assert vertex_positions_T.shape == (3, 3)
+        assert edge_gradients_T.shape == (3, 3)
+        assert vertex_gradients_T.shape == (3, 2, 3)
 
         # Get the global uv values for the face vertices
         # XXX: DO NOT MODIFY BELOW BY REFERNCE.
         # CHANGES SHOULD BE LOCAL TO EACH ITERATION OF THE FOR LOOP
-        # TODO: make this into an array then copy over all of the values in a single operation
-        # rather than calling copy.deepcopy everytime.
         face_vertex_uv_positions: Matrix3x2f = manifold.get_face_global_uv(
             face_index).copy()  # length 3
-        assert len(face_vertex_uv_positions) == 3
+        assert face_vertex_uv_positions.shape == (3, 2)
 
         # Get corner uv positions for the given face corners.
         # NOTE: These may differ from the edge difference vectors computed from the global
@@ -478,7 +494,7 @@ def compute_twelve_split_energy_quadratic(
         # gradients.
         corner_to_corner_uv_positions: Matrix3x2x2f = (
             manifold.get_face_corner_charts(face_index))  # length 3
-        assert len(corner_to_corner_uv_positions) == 3
+        assert corner_to_corner_uv_positions.shape == (3, 2, 2)
 
         # Get edge orientations
         # NOTE: The edge frame is oriented so that one basis vector points along the edge
@@ -593,12 +609,13 @@ def compute_twelve_split_energy_quadratic(
     global_indices_j: tuple[int, ...]  # equivalent to cols
     hessian_values:   tuple[float, ...]  # equivalent to data
     global_indices_i, global_indices_j, hessian_values = zip(*hessian_entries)
+
     rows: Vector1D = np.array(global_indices_i, dtype=np.int64)
     cols: Vector1D = np.array(global_indices_j, dtype=np.int64)
     data: Vector1D = np.array(hessian_values, dtype=np.float64)
 
     # NOTE: Cholespy needed to be modified to treat "positive definite" warning not
-    # as an error like in ASOC CHOLDMOD.
+    # as an error like in ASOC CHOLMOD.
     hessian_csr: csr_matrix = csr_matrix((data, (rows, cols)), shape=(
         num_independent_variables, num_independent_variables), dtype=np.float64)
     assert derivatives.shape == (num_independent_variables, )
@@ -692,7 +709,7 @@ def build_local_fit_hessian(is_cone: list[bool],
     return H_f
 
 
-def build_planar_constraint_hessian(uv: np.ndarray,
+def build_planar_constraint_hessian(uv: Matrix3x2x2f,
                                     corner_to_corner_uv_positions: Matrix3x2x2f,
                                     reverse_edge_orientations: list[bool],
                                     normal: SpatialVector) -> Matrix36x36f:
@@ -707,7 +724,7 @@ def build_planar_constraint_hessian(uv: np.ndarray,
     """
     # Asserting shape checking.
     assert uv.shape == (3, 2)
-    assert len(corner_to_corner_uv_positions) == 3
+    assert corner_to_corner_uv_positions.shape == (3, 2, 2)
     assert len(reverse_edge_orientations) == 3
     assert normal.shape == (1, 3)
 
@@ -831,10 +848,10 @@ def build_twelve_split_spline_energy_system(initial_V: MatrixNx3f,
     :param affine_manifold:      [in] mesh topology and affine manifold structure
     :param optimization_params:  [in] parameters for the spline optimization
 
-    :param energy:          [out] energy value (i.e., constant term)
-    :param derivatives:     [out] energy gradient (i.e., linear term)
-    :param hessian:         [out] energy Hessian (i.e., quadratic term)
-    :param hessian_inverse: [out] solver for inverting the Hessian
+    :return energy:          [out] energy value (i.e., constant term)
+    :return derivatives:     [out] energy gradient (i.e., linear term)
+    :return hessian:         [out] energy Hessian (i.e., quadratic term)
+    :return hessian_inverse: [out] solver for inverting the Hessian
     """
     # Builds parameters for compute_twelve_split_energy_quadratic
     vertex_positions:     MatrixNx3f
@@ -857,7 +874,7 @@ def build_twelve_split_spline_energy_system(initial_V: MatrixNx3f,
 
     # Build energy for the affine manifold (all below)
     energy: float
-    derivatives: Vector2D  # shape (n, 1)
+    derivatives: Vector1D
     hessian: csr_matrix
     hessian_inverse: CholeskySolverD
 
@@ -883,8 +900,8 @@ def optimize_twelve_split_spline_surface(
         affine_manifold: AffineManifold,
         halfedge: Halfedge,
         he_to_corner: list[tuple[Index, Index]],
-        variable_vertices: list[int],
-        variable_edges: list[int],
+        variable_vertices: Vector1D,
+        variable_edges: Vector1D,
         fit_matrix: csr_matrix,
         hessian_inverse: CholeskySolverD
 ) -> tuple[MatrixNx3, MatrixNx2x3, MatrixNx3x3f]:
@@ -997,11 +1014,10 @@ def generate_optimized_twelve_split_position_data(
     num_edges: int = halfedge.num_edges
 
     # Assume all vertices and edges are variable
-    # TODO: index_vector_complement does not need list parameter.
     fixed_vertices: list[int] = []
     fixed_edges: list[int] = []
-    variable_vertices: list[int] = index_vector_complement(fixed_vertices, num_vertices)
-    variable_edges: list[int] = index_vector_complement(fixed_edges, num_edges)
+    variable_vertices: Vector1D = index_vector_complement(fixed_vertices, num_vertices)
+    variable_edges: Vector1D = index_vector_complement(fixed_edges, num_edges)
 
     # Run optimization
     optimized_V: MatrixNx3f
