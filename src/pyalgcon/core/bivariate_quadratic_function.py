@@ -2,6 +2,8 @@
 Methods to operate on bivariate quadratics represented by coefficient vectors.
 """
 
+from functools import cache
+
 import numpy as np
 
 from pyalgcon.core.common import (Matrix2x2f, Matrix3x3r, Matrix3x6r,
@@ -224,7 +226,7 @@ def compute_quadratic_cross_product(V_coeffs: Matrix3x3r, W_coeffs: Matrix3x3r) 
     return N_coeffs
 
 
-@staticmethod
+@cache
 def u_derivative_matrix() -> Matrix3x6r:
     """
     Build matrix from quadratic coefficients to linear coefficients representing
@@ -243,7 +245,7 @@ def u_derivative_matrix() -> Matrix3x6r:
     return D_u
 
 
-@staticmethod
+@cache
 def v_derivative_matrix() -> Matrix3x6r:
     """
     Build matrix from quadratic coefficients to linear coefficients representing
