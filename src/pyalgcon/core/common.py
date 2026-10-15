@@ -101,6 +101,8 @@ Matrix6x6f = np.ndarray
 Matrix6x12f = np.ndarray
 Matrix12x3f = np.ndarray
 Matrix12x12r = np.ndarray
+Matrix12x12f = np.ndarray
+
 
 Matrix9x3f = np.ndarray
 Matrix13x3f = np.ndarray
