@@ -11,10 +11,8 @@ topological information. Can be initialized from face topology information.
 
 import logging
 
-from pyalgcon.core.common import (CHECK_VALIDITY,
-                                  PLACEHOLDER_INDEX, Index,
-                                  MatrixNx3i,
-                                  find_face_vertex_index,
+from pyalgcon.core.common import (CHECK_VALIDITY, PLACEHOLDER_INDEX, Index,
+                                  MatrixNx3i, find_face_vertex_index,
                                   is_manifold)
 from pyalgcon.core.vertex_circulator import VertexCirculator
 
@@ -68,6 +66,23 @@ class Halfedge:
     # CONSTRUCTORS
     # ************
 
+    # **************************
+    # Invalid index constructors (used across all Halfedge objects)
+    # **************************
+
+    INVALID_HALFEDGE_INDEX = -1
+    INVALID_VERTEX_INDEX = -1
+    INVALID_FACE_INDEX = -1
+    INVALID_EDGE_INDEX = -1
+
+    __slots__ = ("_F",
+                 "_corner_to_he", "_he_to_corner",
+                 "_next", "_face", "_to", "_from",
+                 "_out", "_f2he",
+                 "_opp",
+                 "_he2e", "_e2he",
+                 "_num_halfedges", "_num_faces", "_num_vertices", "_num_edges")
+
     def __init__(self, F: MatrixNx3i) -> None:
         """
         TODO: deal with actually default constructor where Default trivial halfedge is made.
@@ -76,21 +91,13 @@ class Halfedge:
         :param F: faces to build halfedge mesh from
         :type F: MatrixNx3i
         """
-        # **************************
-        # Invalid index constructors (used across all Halfedge objects)
-        # **************************
-
-        self.INVALID_HALFEDGE_INDEX = -1
-        self.INVALID_VERTEX_INDEX = -1
-        self.INVALID_FACE_INDEX = -1
-        self.INVALID_EDGE_INDEX = -1
 
         # Why does this start off with clear when nothing exists yet?
         # NOTE: ensuring that F is a matrix rather than a vector...
         assert F.ndim > 1
 
         # TODO: store F into m_F
-        self.__F = F
+        self._F = F
         num_faces: int = F.shape[0]
         num_vertices: int = F.max() + 1
         num_halfedges: int = 3 * num_faces
@@ -102,35 +109,35 @@ class Halfedge:
                 return
 
         # Build maps between corners and halfedges
-        self.__corner_to_he: list[list[Index]]
-        self.__he_to_corner: list[tuple[int, int]]
-        self.__corner_to_he, self.__he_to_corner = self.build_corner_to_he_maps(num_faces)
+        self._corner_to_he: list[list[Index]]
+        self._he_to_corner: list[tuple[int, int]]
+        self._corner_to_he, self._he_to_corner = self.build_corner_to_he_maps(num_faces)
 
         # Iterate over faces to build next, face, and to arrays
-        self.__next: list[int] = [self.INVALID_HALFEDGE_INDEX] * num_halfedges
-        self.__face: list[int] = [self.INVALID_FACE_INDEX] * num_halfedges
-        self.__to: list[int] = [self.INVALID_VERTEX_INDEX] * num_halfedges
-        self.__from: list[int] = [self.INVALID_VERTEX_INDEX] * num_halfedges
+        self._next: list[int] = [self.INVALID_HALFEDGE_INDEX] * num_halfedges
+        self._face: list[int] = [self.INVALID_FACE_INDEX] * num_halfedges
+        self._to: list[int] = [self.INVALID_VERTEX_INDEX] * num_halfedges
+        self._from: list[int] = [self.INVALID_VERTEX_INDEX] * num_halfedges
         for face_index in range(num_faces):
             for i in range(3):
-                current_he: Index = self.__corner_to_he[face_index][i]
-                next_he: Index = self.__corner_to_he[face_index][(i + 1) % 3]
-                self.__next[current_he] = next_he
-                self.__face[current_he] = face_index
-                self.__to[current_he] = F[face_index, (i + 2) % 3]
-                self.__from[current_he] = F[face_index, (i + 1) % 3]
+                current_he: Index = self._corner_to_he[face_index][i]
+                next_he: Index = self._corner_to_he[face_index][(i + 1) % 3]
+                self._next[current_he] = next_he
+                self._face[current_he] = face_index
+                self._to[current_he] = F[face_index, (i + 2) % 3]
+                self._from[current_he] = F[face_index, (i + 1) % 3]
 
         # Build out and f2he arrays
-        self.__out: list[int] = [-1] * num_vertices
-        self.__f2he: list[int] = [-1] * num_faces
+        self._out: list[int] = [-1] * num_vertices
+        self._f2he: list[int] = [-1] * num_faces
         for he_index in range(num_halfedges):
-            self.__out[self.__to[he_index]] = self.__next[he_index]
-            self.__f2he[self.__face[he_index]] = he_index
+            self._out[self._to[he_index]] = self._next[he_index]
+            self._f2he[self._face[he_index]] = he_index
 
         # Iterate over vertices to build opp using a vertex circulator
         # Note that this is the main difficulty in constructing halfedge from VF
         vertex_circulator = VertexCirculator(F)
-        self.__opp: list[int] = [-1] * (3 * num_faces)
+        self._opp: list[int] = [-1] * (3 * num_faces)
         for vertex_index in range(num_vertices):
             # Get vertex one ring
             vertex_one_ring: list[int]
@@ -152,33 +159,34 @@ class Halfedge:
                 fi: Index = face_one_ring[i]
                 # TODO: confirm I'm doing correct slicing like Eigen .row()
                 fi_vertex_index: Index = find_face_vertex_index(F[fi, :], vertex_index)
-                current_he: Index = self.__corner_to_he[fi][(fi_vertex_index + 1) % 3]
+                current_he: Index = self._corner_to_he[fi][(fi_vertex_index + 1) % 3]
 
                 # Get next (ccw) face next (ccw) halfedge from the vertex
                 fj: Index = face_one_ring[(i + 1) % num_adjacent_faces]
                 fj_vertex_index: Index = find_face_vertex_index(F[fj, :], vertex_index)
-                opposite_he: Index = self.__corner_to_he[fj][(fj_vertex_index + 2) % 3]
+                opposite_he: Index = self._corner_to_he[fj][(fj_vertex_index + 2) % 3]
 
                 # Assign opposite halfedge
-                self.__opp[current_he] = opposite_he
+                self._opp[current_he] = opposite_he
 
         # Build maps between edges and halfedges
-        self.__he2e: list[Index]
-        self.__e2he: list[tuple[Index, Index]]
-        self.__he2e, self.__e2he = build_halfedge_to_edge_maps(self.__opp)
+        self._he2e: list[Index]
+        self._e2he: list[tuple[Index, Index]]
+        self._he2e, self._e2he = build_halfedge_to_edge_maps(self._opp)
 
         # Set sizes
-        self.__num_halfedges: int = num_halfedges
-        self.__num_faces: int = num_faces
-        self.__num_vertices: int = num_vertices
-        self.__num_edges: int = len(self.__e2he)
+        self._num_halfedges: int = num_halfedges
+        self._num_faces: int = num_faces
+        self._num_vertices: int = num_vertices
+        self._num_edges: int = len(self._e2he)
 
         #  Check validity
-        if logger.getEffectiveLevel() == logging.DEBUG:
-            if not self.is_valid():
-                logger.error("Could not build halfedge")
-                self.clear()
-                return
+        if __debug__:
+            if logger.getEffectiveLevel() == logging.DEBUG:
+                if not self.is_valid():
+                    logger.error("Could not build halfedge")
+                    self.clear()
+                    return
 
     # **************
     # Element counts
@@ -187,22 +195,22 @@ class Halfedge:
     @property
     def num_halfedges(self) -> Index:
         """Retrieves num_halfedges."""
-        return self.__num_halfedges
+        return self._num_halfedges
 
     @property
     def num_faces(self) -> Index:
         """Retrieves num_faces."""
-        return self.__num_faces
+        return self._num_faces
 
     @property
     def num_vertices(self) -> Index:
         """Retrieves num_vertices."""
-        return self.__num_vertices
+        return self._num_vertices
 
     @property
     def num_edges(self) -> Index:
         """Retrieves num_edges."""
-        return self.__num_edges
+        return self._num_edges
 
     # *********
     # Adjacency
@@ -216,27 +224,27 @@ class Halfedge:
         """
         if not self.is_valid_halfedge_index(he):
             return self.INVALID_HALFEDGE_INDEX
-        return self.__next[he]
+        return self._next[he]
 
     def opposite_halfedge(self, he: Index) -> Index:
         if not self.is_valid_halfedge_index(he):
             return self.INVALID_HALFEDGE_INDEX
-        return self.__opp[he]
+        return self._opp[he]
 
     def halfedge_to_face(self, he: Index) -> Index:
         if not self.is_valid_halfedge_index(he):
             return self.INVALID_FACE_INDEX
-        return self.__face[he]
+        return self._face[he]
 
     def halfedge_to_head_vertex(self, he: Index) -> Index:
         if not self.is_valid_halfedge_index(he):
             return self.INVALID_VERTEX_INDEX
-        return self.__to[he]
+        return self._to[he]
 
     def halfedge_to_tail_vertex(self, he: Index) -> Index:
         if not self.is_valid_halfedge_index(he):
             return self.INVALID_VERTEX_INDEX
-        return self.__from[he]
+        return self._from[he]
 
     # ********************
     # Edge Representations
@@ -246,31 +254,31 @@ class Halfedge:
         """Gets halfedge to edge at index"""
         if not self.is_valid_halfedge_index(he):
             return self.INVALID_EDGE_INDEX
-        return self.__he2e[he]
+        return self._he2e[he]
 
     def edge_to_halfedge(self, e: Index) -> tuple[Index, Index]:
         """Gets edge to halfedge at index"""
-        return self.__e2he[e]
+        return self._e2he[e]
 
     def edge_to_first_halfedge(self, e: Index) -> Index:
         """Gets edge to first halfedge at index"""
         # NOTE: equivalent to C++ pair .first
-        return self.__e2he[e][0]
+        return self._e2he[e][0]
 
     def edge_to_second_halfedge(self, e: Index) -> Index:
         """Gets edge to second halfedge at index"""
         # NOTE: equivalent to C++ pair .second
-        return self.__e2he[e][1]
+        return self._e2he[e][1]
 
     @property
     def halfedge_to_edge_map(self) -> list[Index]:
         """Gets halfedge to edge"""
-        return self.__he2e
+        return self._he2e
 
     @property
     def edge_to_halfedge_map(self) -> list[tuple[Index, Index]]:
         """Gets edge to halfedge"""
-        return self.__e2he
+        return self._e2he
 
     # **********************
     # Attributes for Testing
@@ -278,37 +286,37 @@ class Halfedge:
     @property
     def f2he(self) -> list[int]:
         """Gets face to halfedge"""
-        return self.__f2he
+        return self._f2he
 
     @property
     def face(self) -> list[int]:
         """Gets face"""
-        return self.__face
+        return self._face
 
     @property
-    def _from(self) -> list[int]:
+    def from_(self) -> list[int]:
         """Gets halfedge from"""
-        return self.__from
+        return self._from
 
     @property
     def next(self) -> list[int]:
         """Gets halfedge next"""
-        return self.__next
+        return self._next
 
     @property
     def opp(self) -> list[int]:
         """Gets halfedge opposite"""
-        return self.__opp
+        return self._opp
 
     @property
     def out(self) -> list[int]:
         """Gets halfedge out"""
-        return self.__out
+        return self._out
 
     @property
     def to(self) -> list[int]:
         """Gets halfedge to"""
-        return self.__to
+        return self._to
 
     # ******************
     # Element predicates
@@ -336,7 +344,7 @@ class Halfedge:
         """
         boundary_edges: list[Index] = []
 
-        for ei in range(self.__num_edges):
+        for ei in range(self._num_edges):
             if self.is_boundary_edge(ei):
                 boundary_edges.append(ei)
 
@@ -348,7 +356,7 @@ class Halfedge:
         """
         boundary_halfedges: list[Index] = []
 
-        for hi in range(self.__num_halfedges):
+        for hi in range(self._num_halfedges):
             if self.is_boundary_halfedge(hi):
                 boundary_halfedges.append(hi)
 
@@ -360,7 +368,7 @@ class Halfedge:
         Gets corner to halfedge map
         :return: corner_to_he
         """
-        return self.__corner_to_he
+        return self._corner_to_he
 
     @property
     def he_to_corner(self) -> list[tuple[int, int]]:
@@ -368,19 +376,19 @@ class Halfedge:
         Gets halfedge to corner map
         :return: he_to_corner
         """
-        return self.__he_to_corner
+        return self._he_to_corner
 
     def clear(self) -> None:
-        self.__next.clear()
-        self.__opp.clear()
-        self.__he2e.clear()
-        self.__e2he.clear()
-        self.__to.clear()
-        self.__from.clear()
-        self.__face.clear()
-        self.__out.clear()
-        self.__f2he.clear()
-        self.__F.resize(0, 0)
+        self._next.clear()
+        self._opp.clear()
+        self._he2e.clear()
+        self._e2he.clear()
+        self._to.clear()
+        self._from.clear()
+        self._face.clear()
+        self._out.clear()
+        self._f2he.clear()
+        self._F.resize(0, 0)
 
     def build_corner_to_he_maps(self, num_faces: Index) -> tuple[list[list[Index]],
                                                                  list[tuple[Index, Index]]]:
@@ -448,34 +456,34 @@ class Halfedge:
         return True
 
     def is_valid(self) -> bool:
-        if len(self.__next) != self.num_halfedges:
+        if len(self._next) != self.num_halfedges:
             logger.error("next domain not in bijection with halfedges")
             return False
-        if len(self.__opp) != self.num_halfedges:
+        if len(self._opp) != self.num_halfedges:
             logger.error("opp domain not in bijection with halfedges")
             return False
-        if len(self.__he2e) != self.num_halfedges:
+        if len(self._he2e) != self.num_halfedges:
             logger.error("he2e domain not in bijection with halfedges")
             return False
-        if len(self.__to) != self.num_halfedges:
+        if len(self._to) != self.num_halfedges:
             logger.error("to domain not in bijection with halfedges")
             return False
-        if len(self.__from) != self.num_halfedges:
+        if len(self._from) != self.num_halfedges:
             logger.error("from domain not in bijection with halfedges")
             return False
-        if len(self.__face) != self.num_halfedges:
+        if len(self._face) != self.num_halfedges:
             logger.error("face domain not in bijection with halfedges")
             return False
-        if len(self.__e2he) != self.num_edges:
+        if len(self._e2he) != self.num_edges:
             logger.error("e2he domain not in bijection with edges")
             return False
-        if len(self.__out) != self.num_vertices:
+        if len(self._out) != self.num_vertices:
             logger.error("out domain not in bijection with vertices")
             return False
-        if len(self.__f2he) != self.num_faces:
+        if len(self._f2he) != self.num_faces:
             logger.error("f2he domain not in bijection with faces")
             return False
-        if self.__F.shape[0] != self.num_faces:
+        if self._F.shape[0] != self.num_faces:
             logger.error("F rows not in bijection with faces")
             return False
 

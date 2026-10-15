@@ -55,7 +55,7 @@ def test_halfedge_spot_mesh(testing_fileinfo,
     compare_eigen_numpy_matrix(filepath / "face.csv",
                                np.array(halfedge.face))
     compare_eigen_numpy_matrix(filepath / "from.csv",
-                               np.array(halfedge._from))
+                               np.array(halfedge.from_))
     compare_eigen_numpy_matrix(filepath / "he2e.csv",
                                np.array(halfedge.halfedge_to_edge_map))
     compare_eigen_numpy_matrix(filepath / "next.csv",
