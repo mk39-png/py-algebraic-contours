@@ -18,7 +18,8 @@ import numpy as np
 
 from pyalgcon.core.common import (COLS, PLACEHOLDER_VALUE, ROWS, Index,
                                   Matrix2x3r, Matrix36x36f, Matrix36x36i,
-                                  MatrixNx3f, MatrixNx3i, SpatialVector1d,
+                                  MatrixNx2x3, MatrixNx3f, MatrixNx3i,
+                                  MatrixNx3x3f, SpatialVector1d,
                                   TwelveSplitGradient, TwelveSplitHessian,
                                   Vector1D, Vector3f, Vector27f, Vector36f,
                                   Vector36i)
@@ -278,8 +279,8 @@ def generate_global_edge_gradient_variable_index(num_variable_vertices: int,
 # Variable flattening
 # *******************
 
-def generate_six_split_variable_value_vector(vertex_positions: list[SpatialVector1d],
-                                             vertex_gradients: list[Matrix2x3r],
+def generate_six_split_variable_value_vector(vertex_positions: MatrixNx3f,
+                                             vertex_gradients: MatrixNx2x3,
                                              variable_vertices: list[int]) -> Vector1D:
     """"
     Given vertex positions and gradients and a list of variable vertices, assemble
@@ -339,9 +340,9 @@ def generate_six_split_variable_value_vector(vertex_positions: list[SpatialVecto
 
 
 def generate_twelve_split_variable_value_vector(
-        vertex_positions: list[SpatialVector1d],
-        vertex_gradients: list[Matrix2x3r],
-        edge_gradients: list[list[SpatialVector1d]],
+        vertex_positions: MatrixNx3f,
+        vertex_gradients: MatrixNx2x3,
+        edge_gradients: MatrixNx3x3f,
         variable_vertices: list[int],
         variable_edges: list[int],
         halfedge: Halfedge, he_to_corner: list[tuple[Index, Index]]) -> Vector1D:
@@ -561,7 +562,7 @@ def update_independent_variable_matrix(variable_values: Vector1D,
 
 def update_position_variables(variable_values: Vector1D,
                               variable_vertices: list[int],
-                              vertex_positions_ref: list[SpatialVector1d]) -> None:
+                              vertex_positions_ref: MatrixNx3f) -> None:
     """
     Used in optimize_spline_surface.py
 
@@ -591,7 +592,7 @@ def update_position_variables(variable_values: Vector1D,
 
 def update_vertex_gradient_variables(variable_values: Vector1D,
                                      variable_vertices: list[int],
-                                     vertex_gradients_ref: list[Matrix2x3r]) -> None:
+                                     vertex_gradients_ref: MatrixNx2x3) -> None:
     """
     Used in optimize_spline_surface.py
 
@@ -621,7 +622,7 @@ def update_edge_gradient_variables(variable_values: Vector1D,
                                    variable_edges: list[int],
                                    halfedge: Halfedge,
                                    he_to_corner: list[tuple[Index, Index]],
-                                   edge_gradients_ref: list[list[SpatialVector1d]]) -> None:
+                                   edge_gradients_ref: MatrixNx3x3f) -> None:
     """
     Used in optimize_spline_surface.py
 

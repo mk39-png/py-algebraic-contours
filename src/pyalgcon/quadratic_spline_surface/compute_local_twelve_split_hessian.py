@@ -7,9 +7,9 @@ import logging
 import numpy as np
 import numpy.linalg as LA
 
-from pyalgcon.core.common import (Matrix2x2f, Matrix3x2r, Matrix12x3x3f,
-                                  Matrix12x12r, Matrix36x12f, Matrix36x36f,
-                                  Vector1D)
+from pyalgcon.core.common import (Matrix2x2f, Matrix3x2r, Matrix3x2x2f,
+                                  Matrix12x3x3f, Matrix12x12r, Matrix36x12f,
+                                  Matrix36x36f, Vector1D)
 from pyalgcon.quadratic_spline_surface.PS12_patch_coeffs import \
     PS12_PATCH_COEFFS
 
@@ -17,7 +17,7 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 
 def get_C_gl(uv: Matrix3x2r,
-             corner_to_corner_uv_positions: list[Matrix2x2f],
+             corner_to_corner_uv_positions: Matrix3x2x2f,
              reverse_edge_orientations: list[bool]) -> Matrix12x12r:
     """
     Compute the matrix to convert from global degrees of freedom
@@ -341,7 +341,7 @@ def get_S(uv: np.ndarray) -> np.ndarray:
 
 
 def build_local_smoothness_hessian(uv: Matrix3x2r,
-                                   corner_to_corner_uv_positions: list[Matrix2x2f],
+                                   corner_to_corner_uv_positions: Matrix3x2x2f,
                                    reverse_edge_orientations: list[bool]) -> Matrix12x12r:
     """
     Compute the thin plate energy Hessian matrix for a single 12-split 

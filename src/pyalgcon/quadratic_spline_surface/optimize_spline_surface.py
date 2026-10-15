@@ -100,8 +100,8 @@ class LocalHessianData:
 
     @classmethod
     def generate_local_hessian_data(cls,
-                                    face_vertex_uv_positions: list[PlanarPoint1d],
-                                    corner_to_corner_uv_positions: list[Matrix2x2f],
+                                    face_vertex_uv_positions: Matrix3x2f,
+                                    corner_to_corner_uv_positions: Matrix3x2x2f,
                                     reverse_edge_orientations: list[bool],
                                     is_cone: list[bool],
                                     is_cone_adjacent: list[bool],
@@ -128,10 +128,7 @@ class LocalHessianData:
         assert face_vertex_uv_positions[0].shape == (2, )
         assert corner_to_corner_uv_positions[0].shape == (2, 2)
         assert face_normal.shape == (3, )
-        uv: Matrix3x2r = np.array([face_vertex_uv_positions[0],
-                                   face_vertex_uv_positions[1],
-                                   face_vertex_uv_positions[2]],
-                                  dtype=np.float64).squeeze()
+        uv: Matrix3x2f = face_vertex_uv_positions  # assigning alias for readability
         assert uv.shape == (3, 2)
 
         # H_f: position fit hessian
@@ -696,9 +693,9 @@ def build_local_fit_hessian(is_cone: list[bool],
 
 
 def build_planar_constraint_hessian(uv: np.ndarray,
-                                    corner_to_corner_uv_positions: list[Matrix2x2f],
+                                    corner_to_corner_uv_positions: Matrix3x2x2f,
                                     reverse_edge_orientations: list[bool],
-                                    normal: SpatialVector) -> np.ndarray:
+                                    normal: SpatialVector) -> Matrix36x36f:
     """
     Build the hessian for the planar normal constraint term for cone adjacent
     vertices
@@ -715,16 +712,15 @@ def build_planar_constraint_hessian(uv: np.ndarray,
     assert normal.shape == (1, 3)
 
     # Build planar hessian array for derived derivative quantities (shape = (36, 36))
-    # TODO: fix spatialvector to be 1D.... right now it's shape (1, 3)...
-    planarH: Matrix36x36f = planarHfun(normal[0, 0], normal[0, 1], normal[0, 2])
+    planarH: Matrix36x36f = planarHfun(normal[0], normal[1], normal[2])
     assert planarH.shape == (36, 36)
 
     # Build C_gl matrix (shape = (12, 12))
-    C_gl: np.ndarray = get_C_gl(uv, corner_to_corner_uv_positions, reverse_edge_orientations)
+    C_gl: Matrix12x12r = get_C_gl(uv, corner_to_corner_uv_positions, reverse_edge_orientations)
     assert C_gl.shape == (12, 12)
 
     # Make block diagonal C_gl matrix
-    C_gl_diag: np.ndarray = np.ndarray(shape=(36, 36), dtype=float)
+    C_gl_diag: Matrix36x36f = np.empty(shape=(36, 36), dtype=np.float64)
     C_gl_diag[0:12, 0:12] = C_gl
     C_gl_diag[12:24, 12:24] = C_gl
     C_gl_diag[24:36, 24:36] = C_gl
@@ -732,11 +728,11 @@ def build_planar_constraint_hessian(uv: np.ndarray,
     # Build the planar constraint Hessian with indexing so that DoF per
     # coordinate are contiguous
     # Below shape (36, 36) = (36, 36).T @ (36, 36) @ (36, 36)
-    H_p_permuted: np.ndarray = 0.5 * C_gl_diag.T @ planarH @ C_gl_diag
+    H_p_permuted: Matrix36x36f = 0.5 * C_gl_diag.T @ planarH @ C_gl_diag
 
     # Reindex so that coordinates per DoF are contiguous
     # TODO: maybe below can be made with NumPy indexing??? Probably not.
-    H_p: np.ndarray = np.zeros(shape=(36, 36))
+    H_p: Matrix36x36f = np.zeros(shape=(36, 36), dtype=np.float64)
     for ri in range(12):
         for rj in range(3):
             for ci in range(12):
@@ -891,7 +887,7 @@ def optimize_twelve_split_spline_surface(
         variable_edges: list[int],
         fit_matrix: csr_matrix,
         hessian_inverse: CholeskySolverD
-) -> tuple[MatrixNx3, list[Matrix2x3r], list[list[SpatialVector1d]]]:
+) -> tuple[MatrixNx3, MatrixNx2x3, MatrixNx3x3f]:
     """
     Helper function for generate_optimized_twelve_split_position_data()
 
@@ -949,23 +945,23 @@ def optimize_twelve_split_spline_surface(
     # Update variables
     # TODO: check if below need to be deep copied or not...
     # It seems fine to just reassigned variable namings
-    optimized_vertex_positions_ref: MatrixNx3f = vertex_positions.copy()
-    optimized_vertex_gradients_ref: MatrixNx2x3 = vertex_gradients.copy()
-    optimized_edge_gradients_ref: MatrixNx3x3f = edge_gradients.copy()
+    optimized_vertex_position: MatrixNx3f = vertex_positions.copy()
+    optimized_vertex_gradients: MatrixNx2x3 = vertex_gradients.copy()
+    optimized_edge_gradients: MatrixNx3x3f = edge_gradients.copy()
     update_position_variables(
-        optimized_variable_values, variable_vertices, optimized_vertex_positions_ref)
+        optimized_variable_values, variable_vertices, optimized_vertex_position)
     update_vertex_gradient_variables(
-        optimized_variable_values, variable_vertices, optimized_vertex_gradients_ref)
+        optimized_variable_values, variable_vertices, optimized_vertex_gradients)
     update_edge_gradient_variables(optimized_variable_values,
                                    variable_vertices,
                                    variable_edges,
                                    halfedge,
                                    he_to_corner,
-                                   optimized_edge_gradients_ref)
+                                   optimized_edge_gradients)
 
-    optimized_V: MatrixNx3f = optimized_vertex_positions_ref.copy()
+    optimized_V: MatrixNx3f = optimized_vertex_position.copy()
 
-    return optimized_V, optimized_vertex_gradients_ref, optimized_edge_gradients_ref
+    return optimized_V, optimized_vertex_gradients, optimized_edge_gradients
 
 
 def generate_optimized_twelve_split_position_data(
@@ -1009,8 +1005,8 @@ def generate_optimized_twelve_split_position_data(
 
     # Run optimization
     optimized_V: MatrixNx3f
-    optimized_vertex_gradients: list[Matrix2x3r]
-    optimized_reduced_edge_gradients: list[list[SpatialVector1d]]  # list[SpatialVector] of length 3
+    optimized_vertex_gradients: MatrixNx2x3
+    optimized_reduced_edge_gradients: MatrixNx3x3f
     optimized_V, optimized_vertex_gradients, optimized_reduced_edge_gradients = (
         optimize_twelve_split_spline_surface(
             V,
@@ -1082,7 +1078,7 @@ def generate_zero_edge_gradients(num_faces: int) -> MatrixNx3x3f:
     return edge_gradients
 
 
-def convert_reduced_edge_gradients_to_full(reduced_edge_gradients: list[list[SpatialVector]],
+def convert_reduced_edge_gradients_to_full(reduced_edge_gradients: MatrixNx3x3f,
                                            corner_data: dict[int, dict[int, TriangleCornerData]],
                                            affine_manifold: AffineManifold
                                            ) -> dict[int, dict[int, Matrix2x3r]]:
