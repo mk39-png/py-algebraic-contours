@@ -14,9 +14,9 @@ import numpy as np
 from pyalgcon.core.affine_manifold import (AffineManifold, EdgeManifoldChart,
                                            VertexManifoldChart)
 from pyalgcon.core.common import (ROWS, Matrix2x3r, MatrixNx3f, MatrixNx3i,
-                                  PlanarPoint, SpatialVector1d, Vector2f,
-                                  find_face_vertex_index, unimplemented,
-                                  unreachable)
+                                  MatrixNx3x3f, PlanarPoint, SpatialVector1d,
+                                  Vector2f, find_face_vertex_index,
+                                  unimplemented, unreachable)
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -146,7 +146,7 @@ def generate_affine_manifold_chart_corner_data(
 
 def generate_affine_manifold_corner_data(V: MatrixNx3f,
                                          affine_manifold: AffineManifold,
-                                         gradients: list[Matrix2x3r],
+                                         gradients: MatrixNx3x3f,
                                          corner_data_ref: dict[int, dict[int, TriangleCornerData]]
                                          ) -> None:
     """
@@ -187,7 +187,8 @@ def generate_affine_manifold_corner_data(V: MatrixNx3f,
 
 
 def generate_affine_manifold_midpoint_data(
-        affine_manifold: AffineManifold, edge_gradients: dict[int, dict[int, Matrix2x3r]],
+        affine_manifold: AffineManifold,
+        edge_gradients: dict[int, dict[int, Matrix2x3r]],
         midpoint_data_ref: dict[int, dict[int, TriangleMidpointData]]) -> None:
     """
     Generate midpoint position data for a mesh with an affine manifold structure and
