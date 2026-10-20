@@ -35,15 +35,11 @@ class AbstractCurveNetwork():
         self._out_array: list[SegmentIndex] = out_array
         self._intersection_array: list[NodeIndex] = intersection_array
 
-        if logger.getEffectiveLevel() == logging.DEBUG:
+        if CHECK_VALIDITY:
             if not self._is_valid_minimal_curve_network_data(to_array,
                                                              out_array,
                                                              intersection_array):
                 raise ValueError("Could not build abstract curve network")
-                # Rather than raising a ValueError, could perhaps log the error and then catch the
-                # error on the way back?
-                # That way, the program doesn't crash, kind of.
-                # TODO: clear topology?
 
         # Build curve network
         self._next_array: list[SegmentIndex]
@@ -56,7 +52,7 @@ class AbstractCurveNetwork():
          self._in_array) = self._init_abstract_curve_network()
 
         # Check validity
-        if logger.getEffectiveLevel() == logging.DEBUG:
+        if CHECK_VALIDITY:
             if not self._is_valid_abstract_curve_network():
                 raise ValueError("Inconsistent abstract curve network built")
 
@@ -430,8 +426,6 @@ class AbstractCurveNetwork():
         num_segments: int = len(to_array)
         num_nodes: int = len(out_array)
 
-        # FIXME: this is just comparing to_array length to itself, not doing any
-        # comparison of significance
         if len(to_array) != num_segments:
             logger.error("to domain not in bijection with number of segments")
             return False
