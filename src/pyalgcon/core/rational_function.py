@@ -519,16 +519,6 @@ class RationalFunction:
     # ******************************
     # Helper functions for operators
     # ******************************
-    # NOTE: this is equivalent to operator() in C++ code
-    def __call__(self, t: float) -> np.ndarray:
-        """
-        Evaluate the rational mapping at domain point t.
-
-        :param t: domain point to evaluate at.
-        :type t: float
-        :return:evaluated point.
-        """
-        return self.evaluate(t)
 
     def evaluate(self, t: float) -> Vector1D:
         """

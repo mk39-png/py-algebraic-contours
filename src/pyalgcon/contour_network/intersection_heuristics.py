@@ -21,7 +21,7 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 
 @dataclass(slots=True)
-class IntersectionStats():
+class IntersectionStats:
     """
     Statistics regarding Intersections
     """
@@ -87,9 +87,9 @@ def _is_valid_bounding_box(planar_curve: RationalFunction,
     t_avg: float = (t_min + t_max) / 2.0
 
     # Build test points
-    test_point_1: PlanarPoint1d = planar_curve(t_min + 1e-6)
-    test_point_2: PlanarPoint1d = planar_curve(t_avg)
-    test_point_3: PlanarPoint1d = planar_curve(t_max - 1e-6)
+    test_point_1: PlanarPoint1d = planar_curve.evaluate(t_min + 1e-6)
+    test_point_2: PlanarPoint1d = planar_curve.evaluate(t_avg)
+    test_point_3: PlanarPoint1d = planar_curve.evaluate(t_max - 1e-6)
 
     logger.debug("Testing points on curve at %s, %s, %s: %s, %s, %s",
                  t_min,
@@ -283,13 +283,13 @@ def _compute_bezier_bounding_box_over_domain(planar_curve: RationalFunction,
     bezier_y_coords: Vector5f = bezier_points[:, 1] / bezier_points[:, 2]
 
     # Bezier points should interpolate the endpoints
-    assert float_equal(planar_curve(t_min)[0], bezier_x_coords[4], 1e-7)
-    assert float_equal(planar_curve(t_min)[1], bezier_y_coords[4], 1e-7)
-    assert float_equal(planar_curve(t_max)[0], bezier_x_coords[0], 1e-7)
+    assert float_equal(planar_curve.evaluate(t_min)[0], bezier_x_coords[4], 1e-7)
+    assert float_equal(planar_curve.evaluate(t_min)[1], bezier_y_coords[4], 1e-7)
+    assert float_equal(planar_curve.evaluate(t_max)[0], bezier_x_coords[0], 1e-7)
     # NOTE: 1e-7 since with AngelaFace with Chaining QI, these would be really close values
     # but fail with 1e-10 eps
-    assert float_equal(planar_curve(t_max)[1], bezier_y_coords[0], 1e-7
-                       ), f"{planar_curve(t_max)[1]} not equal to {bezier_y_coords[0]}"
+    assert float_equal(planar_curve.evaluate(t_max)[1], bezier_y_coords[0], 1e-7
+                       ), f"{planar_curve.evaluate(t_max)[1]} not equal to {bezier_y_coords[0]}"
 
     # Get the max and min x values from the points
     x_min: float = np.min(bezier_x_coords)

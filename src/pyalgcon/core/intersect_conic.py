@@ -128,7 +128,7 @@ def intersect_conic_with_convex_polygon(conic: Conic,
         else:
             t_sample = 0.0
 
-        p_sample = conic(t_sample)
+        p_sample = conic.evaluate(t_sample)
         assert p_sample.ndim == 1
 
         if convex_polygon.contains(p_sample):
@@ -142,7 +142,7 @@ def intersect_conic_with_convex_polygon(conic: Conic,
     t0 = conic.domain.lower_bound
     t1 = indexed_intersections[0][0]
     t_sample = max(0.5 * (t0 + t1), t1 - 1)
-    p_sample = conic(t_sample)
+    p_sample = conic.evaluate(t_sample)
     if __debug__:
         logger.debug("Sampling at %s", t_sample)
 
@@ -157,7 +157,7 @@ def intersect_conic_with_convex_polygon(conic: Conic,
         t0 = indexed_intersections[i][0]
         t1 = indexed_intersections[i + 1][0]
         t_sample = 0.5 * (t0 + t1)
-        p_sample = conic(t_sample)
+        p_sample = conic.evaluate(t_sample)
         if __debug__:
             logger.debug("Sampling at %s", t_sample)
 
@@ -180,7 +180,7 @@ def intersect_conic_with_convex_polygon(conic: Conic,
     if __debug__:
         logger.debug("Sampling at %s", t_sample)
 
-    p_sample = conic(t_sample)
+    p_sample = conic.evaluate(t_sample)
     if convex_polygon.contains(p_sample):
         conic_segment: Conic = copy.deepcopy(conic)
         conic_segment.domain.set_lower_bound(t0, False)

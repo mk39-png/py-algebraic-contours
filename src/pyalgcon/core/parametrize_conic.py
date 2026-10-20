@@ -7,14 +7,13 @@ import logging
 import math
 
 import numpy as np
-import numpy.testing as npt
 
 from pyalgcon.core.bivariate_quadratic_function import (
     evaluate_line, generate_quadratic_coordinate_affine_transformation_matrix,
     is_conic_standard_form, u_derivative_matrix, v_derivative_matrix)
 from pyalgcon.core.common import (Matrix2x2f, Matrix3x2f, Matrix6x6f,
-                                  Matrix6x6r, PlanarPoint1d, Vector3f,
-                                  Vector6f, compute_discriminant, float_equal,
+                                  PlanarPoint1d, Vector3f, Vector6f,
+                                  compute_discriminant, float_equal,
                                   vector_equal)
 from pyalgcon.core.conic import Conic, ConicType
 from pyalgcon.core.convert_conic import convert_conic_to_standard_form
@@ -441,14 +440,14 @@ def check_orientation(conic: Conic, conic_coeffs: Vector6f) -> bool:
     v_derivative: Vector3f = v_derivative_matrix() @ conic_coeffs
     assert v_derivative.shape == (3, )
 
-    point: PlanarPoint1d = conic(t)
+    point: PlanarPoint1d = conic.evaluate(t)
     assert point.shape == (2, )
     perp_u: float = evaluate_line(u_derivative, point)
     perp_v: float = evaluate_line(v_derivative, point)
 
     if __debug__:
         logger.debug("Contour gradient: [%s, %s]", perp_u, perp_v)
-    point_tangent: PlanarPoint1d = tangent(t)
+    point_tangent: PlanarPoint1d = tangent.evaluate(t)
     assert point_tangent.shape == (2, )
     tu: float = point_tangent[0]
     tv: float = point_tangent[1]
