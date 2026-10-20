@@ -8,18 +8,22 @@ import numpy as np
 
 from pyalgcon.core.bivariate_quadratic_function import \
     formatted_bivariate_quadratic_mapping
-from pyalgcon.core.common import (COLS, Matrix2x2f, Matrix3x2f, Matrix5x6f,
+from pyalgcon.core.common import (Matrix2x2f, Matrix3x2f, Matrix5x6f,
                                   Matrix6xNi, PlanarPoint1d, Vector1D,
-                                  Vector3f)
+                                  Vector3f, Vector5f)
 from pyalgcon.core.interval import Interval
-from pyalgcon.core.polynomial_function import (
-    compute_polynomial_mapping_product, formatted_polynomial)
+from pyalgcon.core.polynomial_function import \
+    compute_polynomial_mapping_product
 from pyalgcon.core.rational_function import RationalFunction
 
 logger: logging.Logger = logging.getLogger(__name__)
 
 
 class ConicType(Enum):
+    """ 
+    Conic categorizations
+    """
+
     ELLIPSE = 1
     HYPERBOLA = 2
     PARABOLA = 3
@@ -35,7 +39,7 @@ class ConicType(Enum):
 
 class Conic(RationalFunction):
     """
-    Explicit representation of a conic segment
+    Explicit representation of a conic segment.
     """
 
     # ************
@@ -49,21 +53,16 @@ class Conic(RationalFunction):
                  denominator_coeffs: Vector3f | None = None,
                  domain: Interval | None = None) -> None:
         """
-        Constructor for Conic class.
-        NOTE: Conic has degree == 2 and dimension == 2.
+        Constructor for Conic class with  degree = 2 and dimension = 2.
 
-        :param numerator_coeffs: shape (3, 2)
-        :param denominator_coeffs: shape (3, ) 
+        :param _type: conic categorization
+        :param numerator_coeffs: coefficients of the numerator polynomial. shape (3, 2)
+        :param denominator_coeffs: coefficients of the denominator polynomial. shape (3, ) 
+        :param domain: domain interval for the mapping
         """
         self._type: ConicType = _type
         super().__init__(2, 2, numerator_coeffs, denominator_coeffs, domain)
         assert self._is_valid()
-
-    def copy(self) -> "Conic":
-        """
-        Creates Conic object copy without the need for copy.deepcopy.
-        """
-        return Conic(self._type, self._numerator_coeffs, self._denominator_coeffs, self._domain)
 
     # ******
     # PUBLIC
@@ -81,17 +80,13 @@ class Conic(RationalFunction):
         """
         Split the Conic into two Conic at some knotin the domain.
 
-        Used by contour network.
-
         :param knot: [in] point in the domain to split the conic at
-        :return lower_segment: [out] conic with lower domain
-        :return upper_segment: [out] conic with upper domain
+        :return lower_segment: conic with lower domain
+        :return upper_segment: conic with upper domain
         """
         #  Build lower segment
         t0: float = self.domain.lower_bound
         assert t0 <= knot
-
-        # TODO: when  building interval, need to set is_upper_bound and is_lower_bound
         lower_domain = Interval(t0, knot)
         lower_segment = Conic(numerator_coeffs=self.numerator_coeffs,
                               denominator_coeffs=self.denominator_coeffs,
@@ -109,24 +104,27 @@ class Conic(RationalFunction):
 
     def transform(self, rotation: Matrix2x2f, translation: PlanarPoint1d) -> None:
         """
-        NOTE: assumes row vector points... somewhat.
+        Performs rotation and translation on the conic.
+        Updates :attr:`_numerator_coeffs` in place.
+
+        :param rotation: rotation :math:`U` in standard form
+        :param translation: translation :math:`r_0` in standard form.
+
         """
         assert rotation.shape == (2, 2)
         assert translation.shape == (2, )
-
-        # HACK: forcing translation to 1D shape
-        # FIXME: potentially bad C++ translation with 2D array now 1D
         assert translation.ndim == 1
-        # assert translation.shape == (1, 2)
 
         # (3, 2) @ (2, 2) + (3, 1) @ (1, 2)
         P_rot_coeffs: Matrix3x2f = (self._numerator_coeffs @ rotation +
                                     (self._denominator_coeffs.reshape(3, 1) @
                                      translation.reshape(1, 2)))
+
         assert P_rot_coeffs.shape == (3, 2)
         self._numerator_coeffs = P_rot_coeffs
 
-    def pullback_quadratic_function(self, dimension: int,
+    def pullback_quadratic_function(self,
+                                    dimension: int,
                                     F_coeffs_ref: Vector1D | Matrix6xNi) -> RationalFunction:
         """
         Compute the pulled back rational function numerator.
@@ -158,12 +156,12 @@ class Conic(RationalFunction):
                          v_coeffs, Q_coeffs)
 
         # Compute (homogenized) polynomial coefficients for the quadratic terms
-        QQ_coeffs: Vector1D  # shape (5, )
-        Qu_coeffs: Vector1D  # shape (5, )
-        Qv_coeffs: Vector1D  # shape (5, )
-        uv_coeffs: Vector1D  # shape (5, )
-        uu_coeffs: Vector1D  # shape (5, )
-        vv_coeffs: Vector1D  # shape (5, )
+        QQ_coeffs: Vector5f
+        Qu_coeffs: Vector5f
+        Qv_coeffs: Vector5f
+        uv_coeffs: Vector5f
+        uu_coeffs: Vector5f
+        vv_coeffs: Vector5f
         QQ_coeffs = compute_polynomial_mapping_product(
             2, 2, Q_coeffs, Q_coeffs)
         Qu_coeffs = compute_polynomial_mapping_product(
@@ -209,35 +207,3 @@ class Conic(RationalFunction):
         assert pullback_function.degree == 4
         assert pullback_function.dimension == dimension
         return pullback_function
-
-    def _is_valid(self) -> bool:
-        """
-        For internal use. Performs shape checking.
-        """
-        if self.numerator_coeffs.shape[1] == 0:
-            return False
-        if self.denominator_coeffs.size == 0:
-            return False
-
-        return True
-
-    def formatted_conic(self) -> str:
-        """
-        Return the string representation of the Conic object.
-        """
-        conic_string: str = "1/("
-        conic_string += formatted_polynomial(2, 1, self._denominator_coeffs)
-        conic_string += ") [\n  "
-
-        # Going through rows of __numerator_coeffs
-        for i in range(self._numerator_coeffs.shape[COLS]):
-            conic_string += formatted_polynomial(2, 1, self._numerator_coeffs[:, i])
-            conic_string += ",\n  "
-
-        conic_string += "], t in "
-        conic_string += self._domain.formatted_interval()
-
-        return conic_string
-
-    def __repr__(self) -> str:
-        return self.formatted_conic()
