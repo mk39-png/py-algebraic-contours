@@ -136,9 +136,10 @@ MatrixXr = np.ndarray[tuple[int, int], np.dtype[np.float64]]  # shape (n, m)
 
 # NOTE: N denotes any arbitrary number of rows.
 # This is not suggesting that MatrixNx3f and MatrixNx3i has the same number of rows.
-MatrixNx3f = np.ndarray  # np.ndarray[tuple[int, int], np.dtype[np.float64]]
-MatrixNx3i = np.ndarray  # np.ndarray[tuple[int, int], np.dtype[np.int64]]
+MatrixNx3f = np.ndarray
+MatrixNx3i = np.ndarray
 MatrixNx3x3f = np.ndarray
+MatrixNx3x2f = np.ndarray
 MatrixNx2x3 = np.ndarray
 MatrixNx3x2x3 = np.ndarray
 
