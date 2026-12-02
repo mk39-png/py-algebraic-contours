@@ -568,8 +568,8 @@ def compute_spline_surface_patch_ray_intersections_pencil_method(
                      ray_origin,
                      ray_plane_point)
 
-    min_point: SpatialVector1d = spline_surface_patch.get_bounding_box_min_point()
-    max_point: SpatialVector1d = spline_surface_patch.get_bounding_box_max_point()
+    min_point: SpatialVector1d = spline_surface_patch.min_point
+    max_point: SpatialVector1d = spline_surface_patch.max_point
     assert min_point.shape == (3, )
     assert max_point.shape == (3, )
     lower_left_point: PlanarPoint1d = min_point[:2]
@@ -601,7 +601,7 @@ def compute_spline_surface_patch_ray_intersections_pencil_method(
 
     # Normalize the spline surface patch to have domain triangle u + v <= 1 in [0, 1]^2
     normalized_surface_mapping_coeffs: Matrix6x3f = (
-        spline_surface_patch.normalized_surface_mapping)
+        spline_surface_patch.normalized_surface_mapping_coeffs)
 
     if __debug__:
         logger.info("Coefficients for the surface mapping with normalized domain: %s",
@@ -632,7 +632,7 @@ def compute_spline_surface_patch_ray_intersections_pencil_method(
     # Get all intersections of the quadratic normalized surface and the ray
     num_intersections_all: int
     # length MAX_PATCH_RAY_INTERSECTIONS
-    normalized_surface_intersections_all: list[PlanarPoint1d] = []
+    normalized_surface_intersections_all: MatrixNx2f
     normalized_surface_intersections: list[PlanarPoint1d] = []  # length MAX_PATCH_RAY_INTERSECTIONS
     normalized_ray_intersections: list[float] = []  # length MAX_PATCH_RAY_INTERSECTIONS
     _, num_intersections_all, normalized_surface_intersections_all = pencil_first_part(

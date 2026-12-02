@@ -224,7 +224,7 @@ def _compute_cusp_by_one_patch(spline_surface_patch: QuadraticSplineSurfacePatch
     conics: list[float] = []
 
     normalized_surface_mapping_coeffs_ref: Matrix6x3f
-    normalized_surface_mapping_coeffs_ref = spline_surface_patch.normalized_surface_mapping
+    normalized_surface_mapping_coeffs_ref = spline_surface_patch.normalized_surface_mapping_coeffs
     assert normalized_surface_mapping_coeffs_ref.shape == (6, 3)
 
     px: Vector6f = normalized_surface_mapping_coeffs_ref[:, 0]

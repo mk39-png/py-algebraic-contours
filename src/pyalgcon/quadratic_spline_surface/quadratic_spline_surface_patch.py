@@ -80,17 +80,19 @@ class QuadraticSplineSurfacePatch:
     # Public Methods
     # **************
     __slots__ = (
-        "_surface_mapping_coeffs",
-        "_domain",
-        "_normal_mapping_coeffs",
-        "_normalized_surface_mapping_coeffs",
+        "surface_mapping_coeffs",
+        "domain",
+        "normal_mapping_coeffs",
+        "normalized_surface_mapping_coeffs",
         "_bezier_points",
-        "_min_point",
-        "_max_point",
+        "min_point",
+        "max_point",
         "_cone_index"
     )
 
-    def __init__(self, surface_mapping_coeffs: Matrix6x3r, domain: ConvexPolygon,
+    def __init__(self,
+                 surface_mapping_coeffs: Matrix6x3r,
+                 domain: ConvexPolygon,
                  normal_mapping_coeffs: Matrix6x3r | None = None,
                  normalized_surface_mapping_coeffs: Matrix6x3r | None = None,
                  bezier_points: Matrix6x3f | None = None,
@@ -101,8 +103,8 @@ class QuadraticSplineSurfacePatch:
         Constructor for QuadraticSplineSurfacePatch
         """
         # -- Core independent data --
-        self._surface_mapping_coeffs: Matrix6x3r = surface_mapping_coeffs
-        self._domain: ConvexPolygon = domain
+        self.surface_mapping_coeffs: Matrix6x3r = surface_mapping_coeffs
+        self.domain: ConvexPolygon = domain
 
         # If any none, then do normal calculation
         # TODO: check if else statement is being entered
@@ -114,22 +116,22 @@ class QuadraticSplineSurfacePatch:
                 max_point,
                 cone_index)):
 
-            # -- Inferred dependent data --
-            self._normal_mapping_coeffs: Matrix6x3r = np.zeros(shape=(6, 3), dtype=np.float64)
-            self._normalized_surface_mapping_coeffs: Matrix6x3r = np.zeros(
-                shape=(6, 3), dtype=np.float64)
-            self._bezier_points: Matrix6x3r = np.zeros(shape=(6, 3), dtype=np.float64)
-            self._min_point: SpatialVector1d = np.zeros(shape=(3, ), dtype=np.float64)
-            self._max_point: SpatialVector1d = np.zeros(shape=(3, ), dtype=np.float64)
-
             # Compute derived mapping information from the surface mapping and domain
-            self._normal_mapping_coeffs: Matrix6x3f = (
+            self.normal_mapping_coeffs: Matrix6x3f = (
                 generate_quadratic_surface_normal_coeffs(surface_mapping_coeffs))
-            self._normalized_surface_mapping_coeffs = (
+            self.normalized_surface_mapping_coeffs: Matrix6x3f = (
                 compute_normalized_surface_mapping(surface_mapping_coeffs, domain))
-            self._bezier_points = compute_bezier_points(surface_mapping_coeffs)
-            (self._min_point,
-             self._max_point) = compute_point_cloud_bounding_box(self._bezier_points)
+            self._bezier_points: Matrix6x3f = compute_bezier_points(surface_mapping_coeffs)
+            # TODO: adjust type hint for these points, i.e. copy and paste the bbox function docstring here
+            self.min_point: SpatialVector1d
+            # TODO: adjust type hint for these points, i.e. copy and paste the bbox function docstring here
+            self.max_point: SpatialVector1d
+            (self.min_point,
+             self.max_point) = compute_point_cloud_bounding_box(self._bezier_points)
+
+            # TODO: store the bbox min point here so that we do not need to call the function to retrieve such... perhaps.
+            # Though, the problem with this is that we'll have to have a custom setter to make sure that
+            # the bbox x min changes, for example
 
             # -- Additional cone marker to handle degenerate configurations --
             # NOTE: Do not mark a cone by default
@@ -142,11 +144,11 @@ class QuadraticSplineSurfacePatch:
             assert min_point.shape == (3, )
             assert max_point.shape == (3, )
 
-            self._normal_mapping_coeffs = normal_mapping_coeffs
-            self._normalized_surface_mapping_coeffs = normalized_surface_mapping_coeffs
+            self.normal_mapping_coeffs = normal_mapping_coeffs
+            self.normalized_surface_mapping_coeffs = normalized_surface_mapping_coeffs
             self._bezier_points = bezier_points
-            self._min_point = min_point
-            self._max_point = max_point
+            self.min_point = min_point
+            self.max_point = max_point
             self._cone_index = cone_index
 
     @classmethod
@@ -194,7 +196,7 @@ class QuadraticSplineSurfacePatch:
 
         :return: dimension of the ambient space
         """
-        return self._surface_mapping_coeffs.shape[1]
+        return self.surface_mapping_coeffs.shape[1]
 
     def mark_cone(self, cone_index: int) -> None:
         """Mark one of the vertices as a cone
@@ -229,7 +231,9 @@ class QuadraticSplineSurfacePatch:
         :return: reference to the surface mapping. shape == (6,3)
         :rtype: np.ndarray
         """
-        return self._surface_mapping_coeffs
+
+        # TODO: remove this function or at least modify it to return a copy
+        return self.surface_mapping_coeffs
 
     @property
     def normal_mapping(self) -> Matrix6x3f:
@@ -239,7 +243,8 @@ class QuadraticSplineSurfacePatch:
         :return: reference to the surface normal mapping. shape==(6,3)
         :rtype: np.ndarray
         """
-        return self._normal_mapping_coeffs
+        # TODO: remove this function or at least modify it to return a copy
+        return self.normal_mapping_coeffs
 
     @property
     def normalized_surface_mapping(self) -> Matrix6x3r:
@@ -247,16 +252,12 @@ class QuadraticSplineSurfacePatch:
         Get the surface mapping coefficients with normalized domain.
 
         Compute them if they haven't been computed yet.
-        NOTE: returns property that should really be readonly, but can be 
-        accidentally modified.
 
-        NOTE: returns a REFERENCE to the NORMALIZED SURFACE MAPPING.
-        Meaning, it SHOULD return a READ ONLY property
 
         :return: reference to the normalized surface mapping. shape==(6,3)
         :rtype: np.ndarray
         """
-        return self._normalized_surface_mapping_coeffs
+        return self.normalized_surface_mapping_coeffs.copy()
 
     def get_bezier_points(self) -> Matrix6x3r:
         """
@@ -277,7 +278,7 @@ class QuadraticSplineSurfacePatch:
             bounding box point and max_point is the maximum coordinates bounding box point.
         :rtype: tuple[SpatialVector, SpatialVector]
         """
-        return self._min_point, self._max_point
+        return self.min_point, self.max_point
 
     def get_bounding_box_min_point(self) -> SpatialVector:
         """
@@ -286,8 +287,8 @@ class QuadraticSplineSurfacePatch:
         :return: min_point: minimum coordinates bounding box point
         :rtype: SpatialVector
         """
-        assert self._min_point.shape == (3,)
-        return self._min_point
+        assert self.min_point.shape == (3,)
+        return self.min_point
 
     def get_bbox_x_min(self) -> float:
         """
@@ -298,7 +299,7 @@ class QuadraticSplineSurfacePatch:
         :return: self.m_min_point[0]: x-coordinate of the minimum point of the bounding box
         :rtype: float
         """
-        return self._min_point[0]
+        return self.min_point[0]
 
     def get_bbox_y_min(self) -> float:
         """
@@ -308,7 +309,7 @@ class QuadraticSplineSurfacePatch:
         :return: self.m_min_point[1]: y-coordinate of the minimum point of the bounding box
         :rtype: float
         """
-        return self._min_point[1]
+        return self.min_point[1]
 
     def get_bounding_box_max_point(self) -> SpatialVector:
         """
@@ -317,8 +318,8 @@ class QuadraticSplineSurfacePatch:
         :return: max_point: maximum coordinates bounding box point
         :rtype: SpatialVector
         """
-        assert self._max_point.shape == (3,)
-        return self._max_point
+        assert self.max_point.shape == (3,)
+        return self.max_point
 
     def get_bbox_x_max(self) -> float:
         """
@@ -328,7 +329,7 @@ class QuadraticSplineSurfacePatch:
         :return: self.m_max_point[0]: x-coordinate of the maximum point of the bounding box
         :rtype: float
         """
-        return self._max_point[0]
+        return self.max_point[0]
 
     def get_bbox_y_max(self) -> float:
         """
@@ -337,17 +338,7 @@ class QuadraticSplineSurfacePatch:
         :return: self.m_max_point[1]: y-coordinate of the maximum point of the bounding box
         :rtype: float
         """
-        return self._max_point[1]
-
-    @property
-    def domain(self) -> ConvexPolygon:
-        """
-        Get the convex domain of the patch.
-
-        :return: reference to the convex domain
-        :rtype: ConvexPolygon
-        """
-        return self._domain
+        return self.max_point[1]
 
     def get_patch_boundaries(self) -> list[RationalFunction]:
         """
@@ -445,7 +436,7 @@ class QuadraticSplineSurfacePatch:
         :rtype: SpatialVector
         """
         assert domain_point.shape == (2, )
-        surface_point: SpatialVector1d = evaluate_quadratic_mapping(self._surface_mapping_coeffs,
+        surface_point: SpatialVector1d = evaluate_quadratic_mapping(self.surface_mapping_coeffs,
                                                                     domain_point)
         assert surface_point.shape == (3, )
         return surface_point
@@ -461,7 +452,7 @@ class QuadraticSplineSurfacePatch:
         :rtype: SpatialVector
         """
         assert domain_point.shape == (2, )
-        surface_normal: SpatialVector1d = evaluate_quadratic_mapping(self._normal_mapping_coeffs,
+        surface_normal: SpatialVector1d = evaluate_quadratic_mapping(self.normal_mapping_coeffs,
                                                                      domain_point)
         assert surface_normal.shape == (3, )
         return surface_normal
@@ -477,7 +468,7 @@ class QuadraticSplineSurfacePatch:
         :rtype: list[SpatialVector]
         """
         # Sample the convex domain
-        domain_points: list[PlanarPoint1d] = self._domain.sample(sampling_density)
+        domain_points: list[PlanarPoint1d] = self.domain.sample(sampling_density)
 
         # Lift the domain points to the surface
         num_points: int = len(domain_points)
@@ -507,9 +498,9 @@ class QuadraticSplineSurfacePatch:
         """
         # Triangulate the domain
         # NOTE: domain refers to UV coords, which is (N, 2) shape
-        V_domain: MatrixNx2f
+        V_domain: MatrixNx2f  # TODO: double check shape
         F_triangulate: np.ndarray[tuple[int, int], np.dtype[np.int64]]
-        V_domain, F_triangulate = self._domain.triangulate(num_refinements)
+        V_domain, F_triangulate = self.domain.triangulate(num_refinements)
 
         # Lift the domain vertices to the surface and also compute the normals
         V_triangulate: np.ndarray[tuple[int, int], np.dtype[np.float64]]
@@ -563,24 +554,24 @@ class QuadraticSplineSurfacePatch:
 
         # Serialize x coordinate coefficients
         output_file.write("cx")
-        for i in range(self._surface_mapping_coeffs.shape[ROWS]):
-            output_file.write(f" {self._surface_mapping_coeffs[i, 0]:.{precision}f}")
+        for i in range(self.surface_mapping_coeffs.shape[ROWS]):
+            output_file.write(f" {self.surface_mapping_coeffs[i, 0]:.{precision}f}")
         output_file.write("\n")
 
         # Serialize y coordinate coefficients
         output_file.write("cy")
-        for i in range(self._surface_mapping_coeffs.shape[ROWS]):
-            output_file.write(f" {self._surface_mapping_coeffs[i, 1]:.{precision}f}")
+        for i in range(self.surface_mapping_coeffs.shape[ROWS]):
+            output_file.write(f" {self.surface_mapping_coeffs[i, 1]:.{precision}f}")
         output_file.write("\n")
 
         # Serialize z coordinate coefficients
         output_file.write("cz")
-        for i in range(self._surface_mapping_coeffs.shape[ROWS]):
-            output_file.write(f" {self._surface_mapping_coeffs[i, 2]:.{precision}f}")
+        for i in range(self.surface_mapping_coeffs.shape[ROWS]):
+            output_file.write(f" {self.surface_mapping_coeffs[i, 2]:.{precision}f}")
         output_file.write("\n")
 
         # Serialize domain boundary
-        vertices: Matrix3x2r = self._domain.vertices
+        vertices: Matrix3x2r = self.domain.vertices
         if self._cone_index == 0:
             output_file.write("cp1 ")
         else:

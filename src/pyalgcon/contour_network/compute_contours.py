@@ -107,12 +107,12 @@ def _compute_spline_surface_patch_contours(spline_surface_patch: QuadraticSpline
     line_intersection_indices: list[tuple[int, int]] = []
 
     # Get surface mapping
-    surface_mapping_coeffs: Matrix6x3f = spline_surface_patch.surface_mapping
+    surface_mapping_coeffs: Matrix6x3f = spline_surface_patch.surface_mapping_coeffs
     if __debug__:
         logger.debug("Patch surface mapping coefficients: %s", surface_mapping_coeffs)
 
     # Get surface normal mapping
-    normal_mapping_coeffs: Matrix6x3f = spline_surface_patch.normal_mapping
+    normal_mapping_coeffs: Matrix6x3f = spline_surface_patch.normal_mapping_coeffs
     if __debug__:
         logger.debug("Patch normal mapping coefficients: %s", normal_mapping_coeffs)
 
@@ -523,9 +523,10 @@ def compute_spline_surface_boundary_intersections(spline_surface: QuadraticSplin
                                       start_boundary_contour].append(boundary_intersection_data)
                 num_intersections += 1
         else:
-            logger.debug("Contour %s start in patch %s does not intersect an edge",
-                         i,
-                         patch_index)
+            if __debug__:
+                logger.debug("Contour %s start in patch %s does not intersect an edge",
+                             i,
+                             patch_index)
 
         # Handle endpoint
         if end_line_intersection_index >= 0:
@@ -575,11 +576,13 @@ def compute_spline_surface_boundary_intersections(spline_surface: QuadraticSplin
                                       end_boundary_contour].append(boundary_intersection_data)
                 num_intersections += 1
         else:
-            logger.debug("Contour %s end in patch %s does not intersect an edge",
-                         i,
-                         patch_index)
+            if __debug__:
+                logger.debug("Contour %s end in patch %s does not intersect an edge",
+                             i,
+                             patch_index)
 
-    logger.info("%s interior and boundary intersections found", num_intersections)
+    if __debug__:
+        logger.info("%s interior and boundary intersections found", num_intersections)
 
     return contour_intersections, num_intersections
 
