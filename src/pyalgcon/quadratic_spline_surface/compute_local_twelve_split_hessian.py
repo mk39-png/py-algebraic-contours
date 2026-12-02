@@ -306,7 +306,6 @@ def get_S_weighted(A: float) -> Matrix36x36f:
     """
     S: Matrix36x36f = np.zeros(shape=(36, 36), dtype=np.float64)
 
-    # TODO: optimize with numpy indexing
     for i in range(36):
         if (i % 3) == 0:
             S[i, i] = 2 * A
@@ -319,7 +318,7 @@ def get_S_weighted(A: float) -> Matrix36x36f:
     for i in range(18, 36):
         S[i, i] = S[i, i] / 8
 
-    return S  # NOTE: calc looks right. not sure though
+    return S
 
 
 def get_S(uv: Matrix3x2f) -> Matrix36x36f:
@@ -332,10 +331,10 @@ def get_S(uv: Matrix3x2f) -> Matrix36x36f:
     assert uv.shape == (3, 2)
 
     # Compute the area of the uv triangle
-    tri: np.ndarray = np.array(
-        [[uv[0, 0], uv[0, 1], 1],
-         [uv[1, 0], uv[1, 1], 1],
-         [uv[2, 0], uv[2, 1], 1]])
+    tri: Matrix3x3f = np.array([
+        [uv[0, 0], uv[0, 1], 1],
+        [uv[1, 0], uv[1, 1], 1],
+        [uv[2, 0], uv[2, 1], 1]])
     A: float = LA.det(tri) / 2
 
     # Compute the corresponding Hessian weighting matrix
