@@ -1,7 +1,6 @@
 """
 Representation for quadratic surface patches with convex domains.
 """
-import json
 import logging
 import os
 import pathlib
@@ -169,7 +168,7 @@ class QuadraticSplineSurfacePatch:
 
         # TODO: might have to flip ordering of vertices matrix
         domain: ConvexPolygon = ConvexPolygon(
-            [np.array(arr).squeeze() for arr in domain_json.get("boundary_segment_coeffs")],
+            np.array(domain_json.get("boundary_segment_coeffs")).squeeze(),
             np.array(domain_json.get("vertices")).squeeze())
         normal_mapping_coeffs: Matrix6x3f = np.array(
             spline_surface_patch_json.get("normal_mapping_coeffs"))
