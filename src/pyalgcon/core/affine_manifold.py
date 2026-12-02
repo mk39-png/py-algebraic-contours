@@ -11,14 +11,15 @@ import numpy as np
 import polyscope as ps
 
 from pyalgcon.core.common import (CHECK_VALIDITY, COLS, GOLD_YELLOW,
-                                  PLACEHOLDER_BOOL, PLACEHOLDER_INDEX,
-                                  PLACEHOLDER_VALUE, ROWS, Index, Matrix2x2f,
-                                  Matrix3x2f, Matrix3x2x2f, MatrixNx2f,
-                                  MatrixNx3f, MatrixNx3i, MatrixXf, MatrixXi,
-                                  PlanarPoint1d, Vector3i,
-                                  angle_from_positions, area_from_length,
-                                  contains_nan, find_face_vertex_index,
-                                  float_equal, float_equal_zero, is_manifold,
+                                  PLACEHOLDER_BOOL, PLACEHOLDER_INDEX, ROWS,
+                                  Index, Matrix2x2f, Matrix3x2f, Matrix3x2x2f,
+                                  Matrix3x3x2f, MatrixNx2f, MatrixNx3f,
+                                  MatrixNx3i, MatrixNx3x2f, MatrixXf, MatrixXi,
+                                  PlanarPoint1d, SpatialVector1d, Vector1D,
+                                  Vector3i, angle_from_positions,
+                                  area_from_length, contains_nan,
+                                  find_face_vertex_index, float_equal,
+                                  float_equal_zero, is_manifold,
                                   reflect_across_x_axis, remove_mesh_faces,
                                   remove_mesh_vertices, remove_vector_values,
                                   unimplemented, vector_equal)
@@ -138,7 +139,7 @@ class AffineManifold:
     __slots__ = ("_F", "_halfedge", "_corner_to_he", "_he_to_corner", "_corner_to_edge",
                  "_global_uv", "_F_uv", "_l", "_vertex_charts", "_edge_charts", "_face_charts")
 
-    def __init__(self, F: np.ndarray, global_uv: np.ndarray, F_uv: np.ndarray) -> None:
+    def __init__(self, F: MatrixNx3i, global_uv: np.ndarray, F_uv: np.ndarray) -> None:
         """Default constructor for a trivial manifold
 
         Constructor for a cone manifold from a global parametrization.
@@ -167,10 +168,10 @@ class AffineManifold:
                 return
 
         # *** Topology information ***
-        # TODO (from ASOC): The faces are duplicated in the halfedge. Our halfedge alway retains
+        # TODO (from ASOC): The faces are duplicated in the halfedge. Our halfedge always retains
         # the original VF topology, so there is no need to maintain both separately
         # TODO: check if below is actually retrieving what we need properly
-        self._F: np.ndarray[tuple[int, int], np.dtype[np.int64]] = F
+        self._F: MatrixNx3i = F
         self._halfedge = Halfedge(F)  # Build halfedge
         he_to_edge: list[Index] = self._halfedge.halfedge_to_edge_map
         self._corner_to_he: list[list[Index]] = self._halfedge.corner_to_he
@@ -189,7 +190,6 @@ class AffineManifold:
         # * Local metric information *
         self._vertex_charts: list[VertexManifoldChart] = self._build_vertex_charts_from_lengths(
             F, self._l)
-
         self._edge_charts: list[EdgeManifoldChart] = self._build_edge_charts_from_lengths(
             F, self._halfedge, self._l)
         self._face_charts: list[FaceManifoldChart] = self._build_face_charts(F, global_uv, F_uv)
@@ -224,7 +224,7 @@ class AffineManifold:
         return len(self._vertex_charts)
 
     @property
-    def faces(self) -> np.ndarray[tuple[int, int], np.dtype[np.int64]]:
+    def faces(self) -> MatrixNx3i:
         """
         Get faces for the manifold
 
@@ -395,7 +395,7 @@ class AffineManifold:
         assert len(corner_uv_positions) == 3
         return corner_uv_positions
 
-    def get_face_edge_charts(self, face_index: Index) -> list[Matrix3x2f]:
+    def get_face_edge_charts(self, face_index: Index) -> Matrix3x3x2f:
         """
         Get the portion of the edge charts contained in the interior of the given
         face.
@@ -409,9 +409,7 @@ class AffineManifold:
         :return face_edge_uv_positions: uv positions contained in the given
         face
         """
-        face_edge_uv_positions: list[Matrix3x2f] = [np.empty(shape=(3, 2), dtype=np.float64),
-                                                    np.empty(shape=(3, 2), dtype=np.float64),
-                                                    np.empty(shape=(3, 2), dtype=np.float64)]
+        face_edge_uv_positions: Matrix3x3x2f = np.zeros(shape=(3, 3, 2), dtype=np.float64)
 
         # Iterate over edges
         for i in range(3):
@@ -442,6 +440,9 @@ class AffineManifold:
         """
         return self.get_face_chart(face_index).face_uv_positions
 
+    # Get zero uv coordinate (location of the central vertex)
+    ZERO: PlanarPoint1d = np.zeros(shape=(2, ), dtype=np.float64)
+
     def compute_curvature(self, vertex_index: Index) -> float:
         """
         Compute the curvature curvature at the given vertex.
@@ -455,12 +456,14 @@ class AffineManifold:
         chart: VertexManifoldChart = self._vertex_charts[vertex_index]
 
         # Get zero uv coordinate (location of the central vertex)
-        zero: PlanarPoint1d = np.zeros(shape=(2, ), dtype=np.float64)
+        # zero: PlanarPoint1d = np.zeros(shape=(2, ), dtype=np.float64)
+        zero = self.ZERO
 
         # Compute cone angle
         cone_angle: float = 0.0
 
-        for j in range(len(chart.face_one_ring)):
+        num_face_indices: int = len(chart.face_one_ring)
+        for j in range(num_face_indices):
             cone_angle += angle_from_positions(zero,
                                                chart.one_ring_uv_positions[j, :],
                                                chart.one_ring_uv_positions[j + 1, :])
@@ -490,7 +493,6 @@ class AffineManifold:
         :return: true iff the manifold is flat at the vertex
         """
         # All vertices with zero curvature are flat
-        # FIXME: something wrong with either compute curvature or is_boundary...
         if float_equal_zero(self.compute_curvature(vertex_index), 1e-5):
             return True
 
@@ -523,14 +525,10 @@ class AffineManifold:
         cones: list[Index] = []
 
         for vertex_index in range(self.num_vertices):
-            # FIXME: something wrong with is_flat
             if not self.is_flat(vertex_index):
-                # NOTE: need isEnabledFor check to avoid executing compute_curvature for non-DEBUG
-                # logging levels.
                 if __debug__:
-                    if logger.isEnabledFor(logging.DEBUG):
-                        logger.debug("Getting cone %s of curvature %s",
-                                     vertex_index, self.compute_curvature(vertex_index))
+                    logger.debug("Getting cone %s of curvature %s",
+                                 vertex_index, self.compute_curvature(vertex_index))
                 cones.append(vertex_index)
         return cones
 
@@ -659,13 +657,11 @@ class AffineManifold:
         F: np.ndarray = self.faces
         cone_manifold: ps.SurfaceMesh = ps.register_surface_mesh("cone_manifold", V, F)
         cone_manifold.set_edge_width(1)
-        # TODO: probably going to be a problem interacting with NumPy arrays...
         cone_manifold.set_color(color)
 
         # Add cone points
         cone_points: np.ndarray = self.compute_cone_points(V)
         cones: ps.PointCloud = ps.register_point_cloud("cones", cone_points)
-        # TODO: might have problem with tuples being passed in rather than glm3 vector
         cones.set_color((0.5, 0.0, 0.0))
 
     def view(self, V: MatrixXf) -> None:
@@ -680,8 +676,8 @@ class AffineManifold:
     def screenshot(self,
                    filename: pathlib.Path,
                    V: MatrixXf,
-                   camera_position: np.ndarray,
-                   camera_target: np.ndarray,
+                   camera_position: SpatialVector1d,
+                   camera_target: SpatialVector1d,
                    use_orthographic: bool) -> None:
         """
         Save an image of the cone manifold and its data to file.
@@ -695,14 +691,9 @@ class AffineManifold:
         # Add the contour network to the surface
         self.add_to_viewer(V)
 
-        # Build the cameras for the viewer
-        # TODO: try just passing in these numpy vectors
-
         # Set up the cameras
         ps.look_at(camera_position.flatten(), camera_target.flatten())
-
         if use_orthographic:
-            # TODO: is this the right interaction?
             ps.set_view_projection_mode("orthographic")
 
         # Take the screenshot
@@ -740,7 +731,7 @@ class AffineManifold:
         num_vertices: Index = F.max() + 1
 
         # Build vertex circulator
-        vertex_circulator = VertexCirculator(F)
+        vertex_circulator: VertexCirculator = self._halfedge.vertex_circulator
 
         # Iterate over vertices
         vertex_charts: list[VertexManifoldChart] = []
@@ -767,9 +758,11 @@ class AffineManifold:
             is_boundary: bool = (v0 != vn)
 
             #  By default, assume not cone adjacent (Changed later)
-            #  FIXME This is dangerous... pretty it was dangerous becauase
-            #  the object construction already sets is_cone_adjacent to False by default.
-            # __is_cone_adjacent = False
+            #  FIXME (ASOC): This is dangerous
+            #  NOTE: pretty sure it was dangerous becauase the object construction already
+            #    sets is_cone_adjacent to False by default.
+            #    But, double check to make sure the implications of setting this to False here
+            # is_cone_adjacent = False
 
             # Construct the VertexManifoldChart object and append to vertex_charts
             vertex_chart = VertexManifoldChart(
@@ -1292,7 +1285,7 @@ class ParametricAffineManifold(AffineManifold):
     yields a flat metric and thus an affine manifold structure.
     """
 
-    def __init__(self, F: np.ndarray, global_uv: MatrixNx2f) -> None:
+    def __init__(self, F: MatrixNx3i, global_uv: MatrixNx2f) -> None:
         """
         Constructor for a parametric affine manifold from a global
         parametrization.
