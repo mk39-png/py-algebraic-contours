@@ -79,6 +79,7 @@ class Halfedge:
                  "_corner_to_he", "_he_to_corner",
                  "_next", "_face", "_to", "_from",
                  "_out", "_f2he",
+                 "vertex_circulator",
                  "_opp",
                  "_he2e", "_e2he",
                  "_num_halfedges", "_num_faces", "_num_vertices", "_num_edges")
@@ -168,6 +169,9 @@ class Halfedge:
 
                 # Assign opposite halfedge
                 self._opp[current_he] = opposite_he
+
+        # Assign vertex circulator to class member attribute
+        self.vertex_circulator: VertexCirculator = vertex_circulator
 
         # Build maps between edges and halfedges
         self._he2e: list[Index]
@@ -430,60 +434,60 @@ class Halfedge:
     def is_valid_halfedge_index(self, he: Index) -> bool:
         if (he < 0):
             return False
-        if (he >= self.num_halfedges):
+        if (he >= self._num_halfedges):
             return False
         return True
 
     def is_valid_vertex_index(self, vertex_index: Index) -> bool:
         if (vertex_index < 0):
             return False
-        if (vertex_index >= self.num_vertices):
+        if (vertex_index >= self._num_vertices):
             return False
         return True
 
     def is_valid_face_index(self, face_index: Index) -> bool:
         if face_index < 0:
             return False
-        if face_index >= self.num_faces:
+        if face_index >= self._num_faces:
             return False
         return True
 
     def is_valid_edge_index(self, edge_index: Index) -> bool:
         if edge_index < 0:
             return False
-        if edge_index >= self.num_edges:
+        if edge_index >= self._num_edges:
             return False
         return True
 
     def is_valid(self) -> bool:
-        if len(self._next) != self.num_halfedges:
+        if len(self._next) != self._num_halfedges:
             logger.error("next domain not in bijection with halfedges")
             return False
-        if len(self._opp) != self.num_halfedges:
+        if len(self._opp) != self._num_halfedges:
             logger.error("opp domain not in bijection with halfedges")
             return False
-        if len(self._he2e) != self.num_halfedges:
+        if len(self._he2e) != self._num_halfedges:
             logger.error("he2e domain not in bijection with halfedges")
             return False
-        if len(self._to) != self.num_halfedges:
+        if len(self._to) != self._num_halfedges:
             logger.error("to domain not in bijection with halfedges")
             return False
-        if len(self._from) != self.num_halfedges:
+        if len(self._from) != self._num_halfedges:
             logger.error("from domain not in bijection with halfedges")
             return False
-        if len(self._face) != self.num_halfedges:
+        if len(self._face) != self._num_halfedges:
             logger.error("face domain not in bijection with halfedges")
             return False
-        if len(self._e2he) != self.num_edges:
+        if len(self._e2he) != self._num_edges:
             logger.error("e2he domain not in bijection with edges")
             return False
-        if len(self._out) != self.num_vertices:
+        if len(self._out) != self._num_vertices:
             logger.error("out domain not in bijection with vertices")
             return False
-        if len(self._f2he) != self.num_faces:
+        if len(self._f2he) != self._num_faces:
             logger.error("f2he domain not in bijection with faces")
             return False
-        if self._F.shape[0] != self.num_faces:
+        if self._F.shape[0] != self._num_faces:
             logger.error("F rows not in bijection with faces")
             return False
 
