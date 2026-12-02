@@ -5,8 +5,8 @@ Conic intersections.
 import copy
 import logging
 
-from pyalgcon.core.common import (Matrix3x1r, Matrix3x2f, PlanarPoint1d,
-                                  Vector2f, Vector3f)
+from pyalgcon.core.common import (Matrix3x2f, MatrixNx3f, PlanarPoint1d,
+                                  Vector3f)
 from pyalgcon.core.conic import Conic
 from pyalgcon.core.convex_polygon import ConvexPolygon
 from pyalgcon.core.polynomial_function import quadratic_real_roots
@@ -90,7 +90,7 @@ def intersect_conic_with_convex_polygon(conic: Conic,
     """
     intersections_poly: list[float] = []
     indexed_intersections: list[tuple[float, int]] = []
-    polygon_boundary_coeffs: list[Vector3f] = convex_polygon.boundary_segments
+    polygon_boundary_coeffs: MatrixNx3f = convex_polygon.boundary_segments_coeffs
 
     conic_segments: list[Conic] = []
     line_intersection_indices: list[tuple[int, int]] = []
@@ -116,14 +116,16 @@ def intersect_conic_with_convex_polygon(conic: Conic,
 
     indexed_intersections.sort()
 
+    # Base case
     if len(indexed_intersections) == 0:
         t0 = conic.domain.lower_bound
         t1 = conic.domain.upper_bound
-        if conic.domain.is_bounded_above() and conic.domain.is_bounded_below():
+
+        if conic.domain.bounded_above and conic.domain.bounded_below:
             t_sample = 0.5 * (t0 + t1)
-        elif conic.domain.is_bounded_below():
+        elif conic.domain.bounded_below:
             t_sample = t0 + 1.0
-        elif conic.domain.is_bounded_above():
+        elif conic.domain.bounded_above:
             t_sample = t1 - 1.0
         else:
             t_sample = 0.0
@@ -214,7 +216,7 @@ def intersect_conic_in_cone_patch(conic: Conic,
     :return: true iff an intersection is found
     """
     # Get boundary for the edge opposite the cone corner
-    polygon_boundaries: list[Vector3f] = convex_polygon.boundary_segments
+    polygon_boundaries: list[Vector3f] = convex_polygon.boundary_segments_coeffs
     assert polygon_boundaries[0].shape == (3, )  # lazy checking shape
 
     polygon_boundary_index: int = cone_corner_index
