@@ -408,7 +408,9 @@ class ContourNetwork(ProjectedCurveNetwork):
         # Take the screenshot
         filepath.parent.mkdir(parents=True, exist_ok=True)  # make the directory if it doesnt exist
         polyscope.screenshot(str(filepath))
-        logger.info("Screenshot saved to %s", filepath)
+
+        if __debug__:
+            logger.info("Screenshot saved to %s", filepath)
         polyscope.remove_all_structures()
 
     def reset_counter(self) -> None:
@@ -1264,7 +1266,8 @@ class ContourNetwork(ProjectedCurveNetwork):
         """
         new_qi: int = self.__propagate_quantitative_invisibility_across_node(node_index, 0)
         if new_qi < 0:
-            logger.error("Failed to propagate QI across marked node")
+            if __debug__:
+                logger.error("Failed to propagate QI across marked node")
             return
         self.__propagate_quantitative_invisibility_forward(
             spline_surface, self.out(node_index), invisibility_params)
