@@ -11,8 +11,8 @@ import pytest
 
 from pyalgcon.contour_network.compute_closed_contours import (
     _point_distance_squared, compute_closed_contours)
-from pyalgcon.contour_network.compute_closed_contours_c import \
-    point_distance_squared as point_distance_squared_c
+# from pyalgcon.contour_network.compute_closed_contours_c import \
+#     point_distance_squared as point_distance_squared_c
 from pyalgcon.core.common import (compare_eigen_numpy_matrix,
                                   compare_list_list_varying_lengths,
                                   float_equal)
@@ -48,6 +48,28 @@ def test_point_squared_distance():
     num_cases = 10000
     v = np.random.uniform(-100, 100, size=(num_cases, 3))
     w = np.random.uniform(-100, 100, size=(num_cases, 3))
+
+    def dot3(v, w) -> float:
+        """
+        Returns dot product.
+        NOTE: for some reason, this implementation is preferred by the C++ code over the numpy.dot 
+        method
+        """
+        return v[0] * w[0] + v[1] * w[1] + v[2] * w[2]
+
+    def point_distance_squared_c(point_1, point_2) -> float:
+        """
+        Distance helper function
+        """
+        # TODO: cythonize and call dot3_c internally
+        assert point_1.size == 3
+        assert point_2.size == 3
+        displacement = np.empty(3, dtype=np.float64)
+        displacement[0] = point_1[0] - point_2[0]
+        displacement[1] = point_1[1] - point_2[1]
+        displacement[2] = point_1[2] - point_2[2]
+
+        return dot3(displacement, displacement)
 
     for i in range(num_cases):
         n_control = _point_distance_squared(v[i], w[i])

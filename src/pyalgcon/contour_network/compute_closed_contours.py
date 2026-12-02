@@ -11,26 +11,22 @@ from pyalgcon.core.common import (PLACEHOLDER_VALUE, MatrixNx3f,
                                   SpatialVector1d, Vector1D, float_equal_zero)
 from pyalgcon.core.rational_function import RationalFunction
 
-try:
-    from pyalgcon.contour_network.compute_closed_contours_c import \
-        point_distance_squared as _point_distance_squared
-except ImportError:
-    def _point_distance_squared(point_1: SpatialVector1d, point_2: SpatialVector1d) -> float:
-        """
-        Distance helper function
-        Computes the Euclidean norm of two points
-        """
-        assert point_1.shape == (3, )
-        assert point_2.shape == (3, )
-        displacement: SpatialVector1d = point_1 - point_2
-        return displacement.dot(displacement)
-
-
 logger: logging.Logger = logging.getLogger(__name__)
 
 # *******
 # Helpers
 # *******
+
+
+def _point_distance_squared(point_1: SpatialVector1d, point_2: SpatialVector1d) -> float:
+    """
+    Distance helper function
+    Computes the Euclidean norm of two points
+    """
+    assert point_1.shape == (3, )
+    assert point_2.shape == (3, )
+    displacement: SpatialVector1d = point_1 - point_2
+    return displacement.dot(displacement)
 
 
 def _are_overlapping_points(point_1: SpatialVector1d, point_2: SpatialVector1d) -> bool:
@@ -109,7 +105,7 @@ def _add_next_contour_segment(contour_segments: list[RationalFunction],
     :param contour_end_points: [in]
     :return: bool is valid segment is found
     """
-    min_distance_sq: float = 1e10  # FIXME with negative infinity as the minimum
+    min_distance_sq: float = 1e10
     next_candidate: int = -1
 
     # Skip used segments
@@ -117,16 +113,18 @@ def _add_next_contour_segment(contour_segments: list[RationalFunction],
     unused_indices: Vector1D = indices[~used_segments_ref]
     contour_end_point: SpatialVector1d = contour_end_points[current_contour_ref[-1]]
 
-    # Find the closest next segment
-    for i in unused_indices:
-      # Check if the current oriented contour is closer than the candidate
-        cur_distance_sq: float = _point_distance_squared(
-            contour_end_point,
-            contour_start_points[i])
+    # Vectorized point distance squared calculation
+    displacements: MatrixNx3f = contour_start_points[unused_indices] - contour_end_point
+    contour_distances: Vector1D = (displacements * displacements).sum(axis=1)
+
+    # Check if the current oriented contour is closer than the candidate
+    if len(contour_distances) > 0:  # so, if contour_distances is not empty
+        cur_candidate: np.intp = contour_distances.argmin()
+        cur_distance_sq: float = contour_distances[cur_candidate]
 
         if cur_distance_sq < min_distance_sq:
             min_distance_sq = cur_distance_sq
-            next_candidate = i
+            next_candidate = unused_indices[cur_candidate]
 
     # Check if any candidate found
     if next_candidate == -1:
@@ -167,15 +165,17 @@ def _add_next_reverse_contour_segment(contour_segments: list[RationalFunction],
     contour_start_point: SpatialVector1d = contour_start_points[current_contour_reverse_ref[-1]]
 
     # Find the closest prev segment
-    for i in unused_indices:
-        # Check if the current oriented contour is closer than the candidate
-        cur_distance_sq: float = _point_distance_squared(
-            contour_start_point,
-            contour_end_points[i])
+    displacements: MatrixNx3f = contour_end_points[unused_indices] - contour_start_point
+    contour_distances: Vector1D = (displacements * displacements).sum(axis=1)
+
+    # Check if the current oriented contour is closer than the candidate
+    if len(contour_distances) > 0:  # so, if contour_distances is not empty
+        cur_candidate: np.intp = contour_distances.argmin()
+        cur_distance_sq: float = contour_distances[cur_candidate]
 
         if cur_distance_sq < min_distance_sq:
             min_distance_sq = cur_distance_sq
-            prev_candidate = i
+            prev_candidate = unused_indices[cur_candidate]
 
     # Check if any candidate found
     if prev_candidate == -1:
