@@ -255,8 +255,8 @@ def _compute_cusp_by_one_patch(spline_surface_patch: QuadraticSplineSurfacePatch
         return conics
 
     # Get t on the conic
-    conic_numerators: Matrix3x2f = contour_domain_curve_segment.numerators
-    conic_denominators: Vector3f = contour_domain_curve_segment.denominator
+    conic_numerators: Matrix3x2f = contour_domain_curve_segment.numerator_coeffs
+    conic_denominators: Vector3f = contour_domain_curve_segment.denominator_coeffs
     assert conic_numerators.shape == (3, 2)
     assert conic_denominators.shape == (3, )
     pu: Vector3f = conic_numerators[:, 0]

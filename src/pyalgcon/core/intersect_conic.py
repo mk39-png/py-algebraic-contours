@@ -25,9 +25,9 @@ def intersect_conic_with_line(C_param: Conic,
     :param intersections_ref: [out] list of intersection points in the domain of the conic
     :return: true iff TODO
     """
-    P_coeffs: Matrix3x2f = C_param.numerators
+    P_coeffs: Matrix3x2f = C_param.numerator_coeffs
     assert P_coeffs.shape == (3, 2)
-    Q_coeffs: Vector3f = C_param.denominator
+    Q_coeffs: Vector3f = C_param.denominator_coeffs
     assert Q_coeffs.shape == (3, )
 
     # Get equation for intersection
@@ -268,7 +268,7 @@ def check_if_conic_intersects_cone_patch_domain(conic: Conic,
     of the domain
     """
     # Get implicit line equation L0 + Lx x + Ly y for the conic with 0 constant term
-    P_coeffs: Matrix3x2f = conic.numerators
+    P_coeffs: Matrix3x2f = conic.numerator_coeffs
     assert P_coeffs.shape == (3, 2)
 
     Lx: float = P_coeffs[1, 1]

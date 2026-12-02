@@ -409,7 +409,7 @@ def compute_boundary_intersection_parameter(boundary_domain_curve_segment: Conic
     Computes boundary intersection parameter.
     """
     # The boundary domain curve is always a line
-    P_coeffs: Matrix3x2f = boundary_domain_curve_segment.numerators
+    P_coeffs: Matrix3x2f = boundary_domain_curve_segment.numerator_coeffs
     x0: PlanarPoint1d = P_coeffs[0, :] - intersection_point
     d: PlanarPoint1d = P_coeffs[1, :]
     return -x0.dot(d) / d.dot(d)

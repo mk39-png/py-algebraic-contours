@@ -144,7 +144,7 @@ def parametrize_hyperbola(conic_standard_form: Vector6f, conics_ref: list[Conic]
     """
     Parametrize hyperbola conics for parametrize_standard_form_conic()
     """
-    # TODO: for some reason, the line below was commented out
+    # TODO: for some reason, the line below was commented out, potentially because of false positives
     assert identify_conic(conic_standard_form) == ConicType.HYPERBOLA
 
     c: float = conic_standard_form[0]
@@ -183,11 +183,10 @@ def parametrize_hyperbola(conic_standard_form: Vector6f, conics_ref: list[Conic]
 
     # Parametrize other branch
     hyperbola_branch_2 = Conic(ConicType.HYPERBOLA,
-                               P_coeffs.copy(),
+                               -P_coeffs.copy(),
                                Q_coeffs.copy())
     hyperbola_branch_2.domain.set_lower_bound(-1.0, True)
     hyperbola_branch_2.domain.set_upper_bound(1.0, True)
-    hyperbola_branch_2.numerators = -P_coeffs.copy()
     conics_ref.append(hyperbola_branch_2)
 
 
@@ -415,7 +414,7 @@ def check_parametrized_conic(conic: Conic, conic_coeffs: Vector6f) -> bool:
     if __debug__:
         logger.info("Pullback by implicit function is %s", pullback)
 
-    return float_equal(np.linalg.norm(pullback.numerators), 0.0, 1e-4)
+    return float_equal(np.linalg.norm(pullback.numerator_coeffs), 0.0, 1e-4)
 
 
 def check_orientation(conic: Conic, conic_coeffs: Vector6f) -> bool:
@@ -490,6 +489,7 @@ def parametrize_conic(conic_coeffs: Vector6f) -> list[Conic]:
     standard_form_conics: list[Conic] = parametrize_standard_form_conic(conic_standard_form)
     # FIXME: check to see that modification of conic in the loop is reflected back inside
     # standard_form_conics
+
     for conic in standard_form_conics:
         assert check_parametrized_conic(conic, conic_standard_form)
         assert check_orientation(conic, conic_standard_form)

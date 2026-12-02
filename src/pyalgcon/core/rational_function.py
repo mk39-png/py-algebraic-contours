@@ -43,8 +43,8 @@ class RationalFunction:
     # ************
     # FIXME: is there ever a scenario where the default RationalFunction constructor is NOT used?
     __slots__ = ("_degree", "_dimension",
-                 "_numerator_coeffs", "_denominator_coeffs",
-                 "_domain")
+                 "numerator_coeffs", "denominator_coeffs",
+                 "domain")
 
     def __init__(self,
                  degree: int,
@@ -71,34 +71,30 @@ class RationalFunction:
         """
         self._degree: int = degree
         self._dimension: int = dimension
-        self._numerator_coeffs: Vector2D
-        self._denominator_coeffs: Vector1D
-        self._domain: Interval
-        # TODO: assert the shape for numerator_coeffs and denominator_coeffs
-
-        if (degree is None) or (dimension is None):
-            raise ValueError("degree and dimension cannot be None.")
+        self.numerator_coeffs: Vector2D
+        self.denominator_coeffs: Vector1D
+        self.domain: Interval
 
         if numerator_coeffs is None:
-            self._numerator_coeffs = np.zeros(
+            self.numerator_coeffs = np.zeros(
                 shape=(degree+1, dimension), dtype='float64')
         else:
-            self._numerator_coeffs = numerator_coeffs
+            assert numerator_coeffs.shape == (degree + 1, dimension)
+            self.numerator_coeffs = numerator_coeffs
 
         if denominator_coeffs is None:
-            self._denominator_coeffs = np.zeros(
+            self.denominator_coeffs = np.zeros(
                 shape=(degree+1, ), dtype='float64')
-            self._denominator_coeffs[0] = 1.0
+            self.denominator_coeffs[0] = 1.0
         else:
-            self._denominator_coeffs = denominator_coeffs
+            assert denominator_coeffs.shape == (degree + 1, )
+            self.denominator_coeffs = denominator_coeffs
 
         if domain is None:
-            self._domain = Interval()
+            self.domain = Interval()
         else:
-            self._domain = domain
+            self.domain = domain
 
-        assert self._numerator_coeffs.shape == (degree + 1, dimension)
-        assert self._denominator_coeffs.shape == (degree + 1, )
         assert self._is_valid()
 
     # *******************
@@ -121,21 +117,6 @@ class RationalFunction:
         """
         return self._dimension
 
-    @property
-    def domain(self) -> Interval:
-        """Retrives domain of rational function"""
-        return self._domain
-
-    @property
-    def numerator_coeffs(self) -> np.ndarray:
-        """Retrives numerator coefficients"""
-        return self._numerator_coeffs
-
-    @property
-    def denominator_coeffs(self) -> np.ndarray:
-        """Retrieves denominator coefficients"""
-        return self._denominator_coeffs
-
     @degree.setter
     def degree(self, value: int) -> None:
         """Sets degree"""
@@ -147,23 +128,6 @@ class RationalFunction:
         """Sets dimension"""
         assert value > 0
         self._dimension = value
-
-    @domain.setter
-    def domain(self, domain: Interval) -> None:
-        """Sets domain"""
-        self._domain = domain
-
-    @numerator_coeffs.setter
-    def numerator_coeffs(self, coeffs: np.ndarray) -> None:
-        """Sets numerator coefficients (by deepcopy value)"""
-        assert coeffs.shape == (self._degree + 1, self._dimension)
-        self._numerator_coeffs = coeffs.copy()
-
-    @denominator_coeffs.setter
-    def denominator_coeffs(self, coeffs: np.ndarray) -> None:
-        """Sets numerator coefficients (by deepcopy value)"""
-        assert coeffs.shape == (self._degree + 1, )
-        self._denominator_coeffs = coeffs.copy()
 
     # ***************
     # Utility Methods
@@ -180,17 +144,19 @@ class RationalFunction:
         # Compute the derivatives of the numerator and denominator polynomials
         if __debug__:
             logger.debug("Taking derivative of rational function")
-            logger.debug("Numerator:\n%s", self._numerator_coeffs)
-            logger.debug("Denominator:\n%s", self._denominator_coeffs)
+            logger.debug("Numerator:\n%s", self.numerator_coeffs)
+            logger.debug("Denominator:\n%s", self.denominator_coeffs)
         numerator_deriv_coeffs: MatrixXf = compute_polynomial_mapping_derivative(
-            self._degree, self._dimension, self._numerator_coeffs)
+            self._degree, self._dimension, self.numerator_coeffs)
         assert numerator_deriv_coeffs.shape == (self._degree, self._dimension)
 
         denominator_deriv_coeffs: Vector1D = compute_polynomial_mapping_derivative(
-            self._degree, 1, self._denominator_coeffs).flatten()
+            self._degree, 1, self.denominator_coeffs).flatten()
         assert denominator_deriv_coeffs.shape == (self._degree, )
-        logger.debug("Numerator derivative:\n%s", numerator_deriv_coeffs)
-        logger.debug("Denominator derivative:\n%s", denominator_deriv_coeffs)
+
+        if __debug__:
+            logger.debug("Numerator derivative:\n%s", numerator_deriv_coeffs)
+            logger.debug("Denominator derivative:\n%s", denominator_deriv_coeffs)
 
         # FIXME (ASOC): 0 degree case?
 
@@ -198,7 +164,7 @@ class RationalFunction:
         term_0: MatrixXf = compute_polynomial_mapping_scalar_product(self._degree,
                                                                      self._degree - 1,
                                                                      self._dimension,
-                                                                     self._denominator_coeffs,
+                                                                     self.denominator_coeffs,
                                                                      numerator_deriv_coeffs)
         assert term_0.shape == (2 * self._degree, self._dimension)
 
@@ -206,7 +172,7 @@ class RationalFunction:
                                                                      self._degree,
                                                                      self._dimension,
                                                                      denominator_deriv_coeffs,
-                                                                     self._numerator_coeffs)
+                                                                     self.numerator_coeffs)
         assert term_1.shape == (2 * self._degree, self._dimension)
         if __debug__:
             logger.debug("First term: \n%s", term_0)
@@ -219,8 +185,8 @@ class RationalFunction:
 
         denom_coeffs: Vector1D = compute_polynomial_mapping_product(self._degree,
                                                                     self._degree,
-                                                                    self._denominator_coeffs,
-                                                                    self._denominator_coeffs)
+                                                                    self.denominator_coeffs,
+                                                                    self.denominator_coeffs)
         assert denom_coeffs.shape == (2 * self._degree + 1, )
 
         # Build the derivative
@@ -228,7 +194,7 @@ class RationalFunction:
                                       self._dimension,
                                       num_coeffs,
                                       denom_coeffs,
-                                      self._domain)
+                                      self.domain)
 
         return derivative
 
@@ -243,15 +209,15 @@ class RationalFunction:
         assert one_form.shape == (self.dimension, )
 
         # Compute the scalar polynomial numerator coefficients
-        numerator_coeffs = self._numerator_coeffs @ one_form
+        numerator_coeffs = self.numerator_coeffs @ one_form
         assert numerator_coeffs.shape == (self.degree + 1, )
 
         # Create a scalar rational function with the same domain and denominator
         # but the new numerator
         scalar_function = RationalFunction(self._degree, 1,
                                            numerator_coeffs,
-                                           self._denominator_coeffs,
-                                           self._domain)
+                                           self.denominator_coeffs,
+                                           self.domain)
 
         return scalar_function
 
@@ -269,25 +235,25 @@ class RationalFunction:
         :return upper_segment: [out] rational function with upper domain
         """
         #  Build lower segment
-        t0: float = self._domain.lower_bound
+        t0: float = self.domain.lower_bound
         assert t0 <= knot
 
         # TODO: when  building interval, need to set is_upper_bound and is_lower_bound
         lower_domain = Interval(t0, knot)
         lower_segment = RationalFunction(self._degree,
                                          self._dimension,
-                                         self._numerator_coeffs,
-                                         self._denominator_coeffs,
+                                         self.numerator_coeffs,
+                                         self.denominator_coeffs,
                                          lower_domain)
 
         # Build upper segment
-        t1: float = self._domain.upper_bound
+        t1: float = self.domain.upper_bound
         assert knot <= t1
         upper_domain = Interval(knot, t1)
         upper_segment = RationalFunction(self._degree,
                                          self._dimension,
-                                         self._numerator_coeffs,
-                                         self._denominator_coeffs,
+                                         self.numerator_coeffs,
+                                         self.denominator_coeffs,
                                          upper_domain)
 
         return lower_segment, upper_segment
@@ -302,7 +268,7 @@ class RationalFunction:
         :return points: [out] vector of sampled points.
         """
         # Get sample of the domain
-        t_samples: list[float] = self._domain.sample_points(num_points)
+        t_samples: list[float] = self.domain.sample_points(num_points)
         points: list[Vector1D] = []
 
         for i in range(num_points):
@@ -390,7 +356,7 @@ class RationalFunction:
 
         :return: true iff t is in the domain
         """
-        return self._domain.contains(t)
+        return self.domain.contains(t)
 
     def is_in_domain_interior(self, t: float) -> bool:
         """
@@ -399,7 +365,7 @@ class RationalFunction:
 
         :return: true iff t is in the domain interior
         """
-        return self._domain.is_in_interior(t)
+        return self.domain.is_in_interior(t)
 
     def discretize(self, curve_disc_params: CurveDiscretizationParameters
                    ) -> tuple[list[Vector2D], list[int]]:
@@ -465,19 +431,25 @@ class RationalFunction:
     # Getters and setters
     # *******************
     @property
-    def numerators(self) -> Vector2D:
-        """Retrieves numerator of RationalFunction"""
+    def numerator(self) -> Vector2D:
+        """
+        Retrieves numerator of RationalFunction
+        while performing shape checking.
+        """
 
-        assert self._numerator_coeffs.shape == (
+        assert self.numerator_coeffs.shape == (
             self._degree + 1, self._dimension)
-        return self._numerator_coeffs
+        return self.numerator_coeffs.copy()
 
-    @numerators.setter
-    def numerators(self, numerator: np.ndarray) -> None:
-        """Sets numerator of RationalFunction"""
+    @numerator.setter
+    def numerator(self, numerator: np.ndarray) -> None:
+        """
+        Sets numerator of RationalFunction
+        while performing shape checking.
+        """
 
         assert numerator.shape == (self._degree + 1, self._dimension)
-        self._numerator_coeffs = numerator
+        self.numerator_coeffs = numerator
 
     @property
     def denominator(self) -> Vector1D:
@@ -485,20 +457,23 @@ class RationalFunction:
         Retrieves denominator of RationalFunction
         NOTE: denominator is 1-dimensional
         """
-        assert self._denominator_coeffs.shape == (self._degree + 1, )
-        return self._denominator_coeffs
+        assert self.denominator_coeffs.shape == (self._degree + 1, )
+        return self.denominator_coeffs.copy()
 
     @denominator.setter
     def denominator(self, denominator: np.ndarray) -> None:
         """Sets denominator of RationalFunction"""
         # TODO: combine this function with denominator_coeffs
         assert denominator.shape == (self._degree + 1, )
-        self._denominator_coeffs = denominator
+        self.denominator_coeffs = denominator
 
     # TODO: then have the domain accessible.
     # TODO: do equivalent to "friend class Conic;"
 
     def _is_valid(self) -> bool:
+        """
+        For internal use. Performs shape checking.
+        """
         # Making sure that numerator is shape (n,) array
         # NOTE: m_numerator_coeffs can have multiple dimensions...
         # It's just the denominator that must be 1 dimensional....
@@ -507,11 +482,11 @@ class RationalFunction:
 
         # This ensures that we're still dealing with matrices.
         # Because numerator can be shape (n, m) and not (n, )
-        if self._numerator_coeffs.shape[COLS] == 0:
+        if self.numerator_coeffs.shape[COLS] == 0:
             return False
 
         # Making sure that denominator is NOT empty.
-        if self._denominator_coeffs.size == 0:
+        if self.denominator_coeffs.size == 0:
             return False
 
         return True
@@ -537,13 +512,13 @@ class RationalFunction:
         # FIXME: inheriting degree from
         Pt: Vector1D = evaluate_polynomial(degree=self._degree,
                                            dimension=self._dimension,
-                                           polynomial_coeffs_ref=self._numerator_coeffs,
+                                           polynomial_coeffs_ref=self.numerator_coeffs,
                                            t=t)
 
         # NOTE: Qt will get a float back
         Qt: float = evaluate_polynomial(degree=self._degree,
                                         dimension=1,
-                                        polynomial_coeffs_ref=self._denominator_coeffs,
+                                        polynomial_coeffs_ref=self.denominator_coeffs,
                                         t=t)
 
         assert type(Pt) is np.ndarray and Pt.shape == (self._dimension, )
@@ -558,15 +533,15 @@ class RationalFunction:
     def __repr__(self) -> str:
         rational_function_string: str = "1/("
         rational_function_string.join(
-            formatted_polynomial(self._degree, 1, self._denominator_coeffs, 17))
+            formatted_polynomial(self._degree, 1, self.denominator_coeffs, 17))
         rational_function_string += ") [\n  "
 
         # for each column in m_numerator_coeffs
-        for i in range(self._numerator_coeffs.shape[COLS]):
+        for i in range(self.numerator_coeffs.shape[COLS]):
             rational_function_string += (
-                formatted_polynomial(self._degree, 1, self._numerator_coeffs[:, i], 17))
+                formatted_polynomial(self._degree, 1, self.numerator_coeffs[:, i], 17))
             rational_function_string += ",\n  "
 
-        rational_function_string += "], t in " + self._domain.formatted_interval()
+        rational_function_string += "], t in " + self.domain.formatted_interval()
 
         return rational_function_string

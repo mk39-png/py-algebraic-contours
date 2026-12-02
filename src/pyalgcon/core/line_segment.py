@@ -1,7 +1,5 @@
 """
-Representation of a line segment, which is a rational function
-with degree 1 numerator and degree 0 denominator.
-TODO: how is the degree 0 denominator possible?
+File for LineSegment class.
 """
 
 import logging
@@ -10,7 +8,8 @@ import numpy as np
 
 from pyalgcon.core.bivariate_quadratic_function import \
     formatted_bivariate_linear_mapping
-from pyalgcon.core.common import Matrix2x3f, Matrix3x2r, Vector2D, unreachable
+from pyalgcon.core.common import (Matrix2x2f, Matrix2x3f, Matrix3x2r, Vector1D,
+                                  Vector2D, Vector3f, unreachable)
 from pyalgcon.core.conic import Conic
 from pyalgcon.core.interval import Interval
 from pyalgcon.core.polynomial_function import formatted_polynomial
@@ -20,11 +19,13 @@ logger: logging.Logger = logging.getLogger(__name__)
 
 
 class LineSegment(Conic):
-    # ************
-    # Constructors
-    # ************
+    """
+    Representation of a line segment, which is a rational function
+    with degree 1 numerator and degree 0 denominator.
+    """
+
     def __init__(self,
-                 numerator_coeffs: np.ndarray | None = None,
+                 numerator_coeffs: Matrix2x2f | None = None,
                  input_domain: Interval | None = None) -> None:
         # TODO: call Conic super() constructor...
         # NOTE: these numbers are inherited from Conic, which has these numbers as the default.
@@ -63,7 +64,7 @@ class LineSegment(Conic):
         # Separate the individual polynomial coefficients from the rational
         # function
         # TODO: typedef Matrix2x2r
-        P_coeffs = self.numerators
+        P_coeffs = self.numerator_coeffs
         u_coeffs = P_coeffs[:, 0]
         assert u_coeffs.shape == (3, 1)
         v_coeffs = P_coeffs[:, 1]
@@ -98,7 +99,6 @@ class LineSegment(Conic):
 
     def __init_conic_coefficients(self, numerator_coeffs: np.ndarray) -> None:
         # Build conic numerator with trivial quadratic term
-        # TODO: typedef matrix3x2r
         conic_numerator_coeffs: Matrix3x2r = np.ndarray(shape=(3, 2))
 
         # FIXME: blocking operators need correct translation
@@ -113,8 +113,7 @@ class LineSegment(Conic):
         # which then called __evaluate(), which *then* relies on conic_denominator_coeffs
         # to have shape (m_degree + 1, 1) to work. Since LineSegment inherits from Conic, it has
         # m_degree = 2 and m_dimension = 2
-        # conic_denominator_coeffs: Vector2D = np.array([[1.0], [0.0], [0.0]], dtype=np.float64)
-        conic_denominator_coeffs: Vector2D = np.array([1.0, 0.0, 0.0], dtype=np.float64)
+        conic_denominator_coeffs: Vector3f = np.array([1.0, 0.0, 0.0], dtype=np.float64)
 
         # Set conic coefficients
         self.numerator_coeffs = conic_numerator_coeffs

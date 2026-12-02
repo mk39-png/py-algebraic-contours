@@ -12,7 +12,7 @@ import numpy as np
 
 from pyalgcon.core.common import (PLANAR_BOUNDING_BOX_PRECISION, Matrix4x2f,
                                   Matrix5x2f, Matrix5x3f, Matrix5x5f,
-                                  PlanarPoint1d, Vector5f,
+                                  PlanarPoint1d, SpatialVector1d, Vector5f,
                                   compute_point_cloud_bounding_box,
                                   float_equal)
 from pyalgcon.core.rational_function import RationalFunction
@@ -148,22 +148,22 @@ def _compute_homogeneous_bezier_points_from_matrix(planar_curve: RationalFunctio
     assert (planar_curve.degree, planar_curve.dimension) == (4, 2)
     assert monomial_to_bezier_matrix.shape == (5, 5)
 
-    P_coeffs: Matrix5x2f = planar_curve.numerators
-    Q_coeffs: Vector5f = planar_curve.denominator
+    P_coeffs: Matrix5x2f = planar_curve.numerator_coeffs
+    Q_coeffs: Vector5f = planar_curve.denominator_coeffs
     assert P_coeffs.shape == (5, 2)
     assert Q_coeffs.shape == (5, )
 
     x_coeffs: Vector5f = P_coeffs[:, 0]
     y_coeffs: Vector5f = P_coeffs[:, 1]
-    w_coeffs: Vector5f = Q_coeffs.copy()  # deep copy
+    w_coeffs: Vector5f = Q_coeffs
     assert x_coeffs.shape == (5, )
     assert y_coeffs.shape == (5, )
     assert w_coeffs.shape == (5, )
 
     # Compute bezier homogeneous points
-    bezier_points: Matrix5x3f = np.column_stack([monomial_to_bezier_matrix @ x_coeffs,
+    bezier_points: Matrix5x3f = np.column_stack((monomial_to_bezier_matrix @ x_coeffs,
                                                  monomial_to_bezier_matrix @ y_coeffs,
-                                                 monomial_to_bezier_matrix @ w_coeffs])
+                                                 monomial_to_bezier_matrix @ w_coeffs))
     assert bezier_points.shape == (5, 3)
     return bezier_points
 
@@ -268,10 +268,12 @@ def _compute_bezier_bounding_box_over_domain(planar_curve: RationalFunction,
     points
     """
     assert (planar_curve.degree,  planar_curve.dimension) == (4, 2)
-    logger.debug("Computing bezier bounding box for %s over [%s, %s]",
-                 planar_curve,
-                 t_min,
-                 t_max)
+
+    if __debug__:
+        logger.debug("Computing bezier bounding box for %s over [%s, %s]",
+                     planar_curve,
+                     t_min,
+                     t_max)
 
     # Convert to bezier coordinates
     bezier_points: Matrix5x3f = compute_homogeneous_bezier_points_over_interval(
@@ -301,11 +303,15 @@ def _compute_bezier_bounding_box_over_domain(planar_curve: RationalFunction,
 
     # Build lower left point
     lower_left_point: PlanarPoint1d = np.array([x_min, y_min])
-    logger.debug("Lower left point: %s", lower_left_point)
+
+    if __debug__:
+        logger.debug("Lower left point: %s", lower_left_point)
 
     # Build upper right point
     upper_right_point: PlanarPoint1d = np.array([x_max, y_max])
-    logger.debug("Upper right point: %s", upper_right_point)
+
+    if __debug__:
+        logger.debug("Upper right point: %s", upper_right_point)
 
     # Check validity
     assert _is_valid_bounding_box(planar_curve, t_min, t_max, lower_left_point,

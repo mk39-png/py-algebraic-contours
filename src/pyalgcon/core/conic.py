@@ -116,12 +116,12 @@ class Conic(RationalFunction):
         assert translation.ndim == 1
 
         # (3, 2) @ (2, 2) + (3, 1) @ (1, 2)
-        P_rot_coeffs: Matrix3x2f = (self._numerator_coeffs @ rotation +
-                                    (self._denominator_coeffs.reshape(3, 1) @
+        P_rot_coeffs: Matrix3x2f = (self.numerator_coeffs @ rotation +
+                                    (self.denominator_coeffs.reshape(3, 1) @
                                      translation.reshape(1, 2)))
 
         assert P_rot_coeffs.shape == (3, 2)
-        self._numerator_coeffs = P_rot_coeffs
+        self.numerator_coeffs = P_rot_coeffs
 
     def pullback_quadratic_function(self,
                                     dimension: int,
@@ -139,10 +139,10 @@ class Conic(RationalFunction):
                          formatted_bivariate_quadratic_mapping(dimension, F_coeffs))
 
         # Separate the individual polynomial coefficients from the rational function
-        P_coeffs: Matrix3x2f = self._numerator_coeffs
+        P_coeffs: Matrix3x2f = self.numerator_coeffs
         u_coeffs: Vector3f = P_coeffs[:, 0]
         v_coeffs: Vector3f = P_coeffs[:, 1]
-        Q_coeffs: Vector3f = self._denominator_coeffs
+        Q_coeffs: Vector3f = self.denominator_coeffs
 
         # Asserting to make sure we are getting the shape we want.
         assert u_coeffs.shape == (3, )
