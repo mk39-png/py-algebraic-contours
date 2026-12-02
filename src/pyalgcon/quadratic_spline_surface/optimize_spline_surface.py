@@ -305,10 +305,11 @@ def compute_local_twelve_split_energy_quadratic(local_hessian_data: LocalHessian
     assert local_hessian_12x12.shape == (12, 12)
 
     # Add smoothness and fitting term blocks to the full local hessian per coordinate
-    for i in range(12):
-        for j in range(12):
-            for k in range(3):
-                local_hessian[3 * i + k, 3 * j + k] = local_hessian_12x12[i, j]
+    for k in range(3):
+        # Essentially combining "3 * i" and "3 * k" into NumPy's vectorized operation "::3"
+        # denoting step size of 3.
+        # Where every 3x3 block's diagonal is filled with an element of local_hessian_12x12
+        local_hessian[k::3, k::3] = local_hessian_12x12
 
     # Add 36x36 planar constraint term to the local hessian
     local_hessian += 2.0 * w_p * H_p
