@@ -107,10 +107,7 @@ def compute_adjacent_faces(F: MatrixNx3i) -> list[list[int]]:
     num_vertices: int = F.max() + 1
     all_adjacent_faces: list[list[int]] = [[] for _ in range(num_vertices)]
 
-    # Initialize adjacent faces list
-    for i, face in enumerate(all_adjacent_faces):
-        face.clear()
-
+    # Construct adjacent faces list
     for i in range(F.shape[0]):  # rows
         for j in range(F.shape[1]):  # cols
             all_adjacent_faces[F[i, j]].append(i)
@@ -118,8 +115,9 @@ def compute_adjacent_faces(F: MatrixNx3i) -> list[list[int]]:
     return all_adjacent_faces
 
 
-def compute_vertex_one_ring_first_face(
-        F: MatrixNx3i, vertex_index: int, adjacent_faces: list[int]) -> int:
+def compute_vertex_one_ring_first_face(F: MatrixNx3i,
+                                       vertex_index: int,
+                                       adjacent_faces: list[int]) -> int:
     """
     Compute the first face of the vertex one ring, which should be right
     boundary face for a boundary vertex.
@@ -211,7 +209,7 @@ def compute_vertex_one_ring(F: MatrixNx3i,
 
 class VertexCirculator:
     """
-    Class to build circulators around vertices in VF representation
+    Class to build circulators around vertices in VF representation.
     """
     __slots__ = ("_F", "_all_adjacent_faces", "_all_vertex_one_rings", "_all_face_one_rings")
 
