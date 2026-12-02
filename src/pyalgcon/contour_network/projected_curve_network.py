@@ -478,9 +478,9 @@ class ProjectedCurveNetwork(AbstractCurveNetwork):
         Used in SegmentChainIterator
         Return is_knot at node_index
         """
-        assert self._is_valid_node_index(node_index)
         if not self._is_valid_node_index(node_index):
-            logger.error("Invalid node query")
+            if __debug__:
+                logger.error("Invalid node query")
             return False
 
         return self.nodes[node_index].is_knot()
@@ -489,9 +489,9 @@ class ProjectedCurveNetwork(AbstractCurveNetwork):
         """
         Return is_marked_knot at node_index
         """
-        assert self._is_valid_node_index(node_index)
         if not self._is_valid_node_index(node_index):
-            logger.error("Invalid node query")
+            if __debug__:
+                logger.error("Invalid node query")
             return False
 
         return self.nodes[node_index].is_marked_knot()
@@ -500,9 +500,9 @@ class ProjectedCurveNetwork(AbstractCurveNetwork):
         """
         Checks self.__nodes at node_index if .is_intersection()
         """
-        assert self._is_valid_node_index(node_index)
         if not self._is_valid_node_index(node_index):
-            logger.error("Invalid node query")
+            if __debug__:
+                logger.error("Invalid node query")
             return False
         return self._nodes[node_index].is_intersection()
 
@@ -510,9 +510,9 @@ class ProjectedCurveNetwork(AbstractCurveNetwork):
         """
         Returns is_interior_cusp at node_index
         """
-        assert self._is_valid_node_index(node_index)
         if not self._is_valid_node_index(node_index):
-            logger.error("Invalid node query")
+            if __debug__:
+                logger.error("Invalid node query")
             return False
         return self._nodes[node_index].is_interior_cusp()
 
@@ -520,9 +520,9 @@ class ProjectedCurveNetwork(AbstractCurveNetwork):
         """
         Returns is_boundary_cusp at node_index
         """
-        assert self._is_valid_node_index(node_index)
         if not self._is_valid_node_index(node_index):
-            logger.error("Invalid node query")
+            if __debug__:
+                logger.error("Invalid node query")
             return False
         return self._nodes[node_index].is_boundary_cusp()
 
@@ -530,9 +530,9 @@ class ProjectedCurveNetwork(AbstractCurveNetwork):
         """
         Returns is_path_start_node at node_index
         """
-        assert self._is_valid_node_index(node_index)
         if not self._is_valid_node_index(node_index):
-            logger.error("Invalid node query")
+            if __debug__:
+                logger.error("Invalid node query")
             return False
         return self._nodes[node_index].is_path_start_node()
 
@@ -540,9 +540,9 @@ class ProjectedCurveNetwork(AbstractCurveNetwork):
         """
         Returns is_path_end_node at node_index
         """
-        assert self._is_valid_node_index(node_index)
         if not self._is_valid_node_index(node_index):
-            logger.error("Invalid node query")
+            if __debug__:
+                logger.error("Invalid node query")
             return False
         return self._nodes[node_index].is_path_end_node()
 
@@ -619,7 +619,8 @@ class ProjectedCurveNetwork(AbstractCurveNetwork):
         elif self._is_valid_segment_index(self.out(node_index)):
             return self.node_spatial_out_tangent(node_index)
         else:
-            logger.error("Isolated node")
+            if __debug__:
+                logger.error("Isolated node")
             return np.zeros(shape=(3, ), dtype=np.float64)
 
     def node_planar_in_tangent(self, node_index: NodeIndex) -> PlanarPoint1d:
@@ -658,7 +659,8 @@ class ProjectedCurveNetwork(AbstractCurveNetwork):
             assert planar_tangent.shape == (2, )
             return planar_tangent
         else:
-            logger.error("Isolated node")
+            if __debug__:
+                logger.error("Isolated node")
             return np.zeros(shape=(2, ), dtype=np.float64)
 
     def get_node_quantitative_invisibility(self, node_index: NodeIndex) -> int:
@@ -674,7 +676,8 @@ class ProjectedCurveNetwork(AbstractCurveNetwork):
         Sets quantitative invisibility at node_index.
         """
         if new_quantitative_invisibility < 0:
-            logger.error("Cannot set negative node QI")
+            if __debug__:
+                logger.error("Cannot set negative node QI")
             return
         self.nodes[node_index].quantitative_invisibility = new_quantitative_invisibility
 
