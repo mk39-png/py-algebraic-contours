@@ -3,7 +3,6 @@ twelve_split_spline.py
 Methods to generate a quadratic surface with twelve split Powell-Sabin basis
 coefficients
 """
-import copy
 import logging
 from collections import defaultdict
 
@@ -15,10 +14,11 @@ from scipy.sparse import csr_matrix
 
 from pyalgcon.core.affine_manifold import AffineManifold, VertexManifoldChart
 from pyalgcon.core.common import (COLS, DISCRETIZATION_LEVEL, ROWS, SKY_BLUE,
-                                  Index, Matrix6x3f, Matrix6x12f, Matrix12x3f,
-                                  MatrixNx3f, MatrixXf, MatrixXi, Vector1D,
-                                  Vector3f, unimplemented)
-from pyalgcon.core.compute_boundaries import compute_face_boundary_edges
+                                  Index, Matrix12x3f, Matrix12x3x3f,
+                                  Matrix12x6x3f, MatrixNx3f, MatrixNx3i,
+                                  MatrixXf, MatrixXi, Vector1D, Vector3f)
+from pyalgcon.core.compute_boundaries import (
+    compute_face_boundary_edges, compute_face_boundary_edges_affine)
 from pyalgcon.core.convex_polygon import ConvexPolygon
 from pyalgcon.quadratic_spline_surface.optimize_spline_surface import (
     OptimizationParameters, build_twelve_split_spline_energy_system,
@@ -60,7 +60,6 @@ class TwelveSplitSplineSurface(QuadraticSplineSurface):
         "_corner_data",
         "_midpoint_data",
         "_face_to_patch_indices",
-        "_hash_table",
         "_face_to_patch_indices",
         "_patch_to_face_indices",
         "fit_matrix",
@@ -341,9 +340,8 @@ class TwelveSplitSplineSurface(QuadraticSplineSurface):
         num_patches: int = patches_per_face * num_faces
 
         # Get general patch domains to use for all faces
-        # patch_boundaries: list[list[Vector3f]]
         # Shape (12, 3, 3)
-        patch_boundaries: np.ndarray = PS12TRI_BOUNDS_COEFFS
+        patch_boundaries: Matrix12x3x3f = PS12TRI_BOUNDS_COEFFS
 
         # patch_boundaries = generate_twelve_split_spline_patch_patch_boundaries()
         assert len(patch_boundaries) == 12
@@ -371,7 +369,7 @@ class TwelveSplitSplineSurface(QuadraticSplineSurface):
         for face_index in range(num_faces):
             # Get surface mappings
             # list of length 12 with matrices of shape (6, 3). dtype float
-            surface_mappings: list[Matrix6x3f] = generate_twelve_split_spline_patch_surface_mapping(
+            surface_mappings: Matrix12x6x3f = generate_twelve_split_spline_patch_surface_mapping(
                 corner_data_ref[face_index], midpoint_data_ref[face_index])
             assert len(surface_mappings) == 12
 
@@ -426,16 +424,67 @@ class TwelveSplitSplineSurface(QuadraticSplineSurface):
         assert N.shape[COLS] == 3
         return N
 
+    # TODO: do this last... b/c it involves refactoring other files as well...
+    def compute_patch_boundary_edges(self) -> list[tuple[int, int]]:
+        """
+        Used in generation of figures, animation, and algebraic contours.
+        Utilizes affine manifold member variable as to not recalculate halfedge network.
+
+        :param F: [in] mesh faces
+        :param face_to_patch_indices: [in] map from triangle mesh faces to the patches arising from it
+
+        :return patch_boundary_edges: edges of the patch triangle domains that are boundaries
+        """
+        F: MatrixNx3i = self._affine_manifold.faces
+        face_to_patch_indices = self._face_to_patch_indices
+
+        logger.info("Computing patch boundary edges for mesh with %s faces", F.shape[ROWS])  # rows
+        patch_boundary_edges: list[tuple[int, int]] = []
+        # Validate input
+        if len(face_to_patch_indices) != F.shape[ROWS]:
+            raise ValueError(f"Incompatible number of mesh faces ({F.shape[ROWS]}) \
+                            and face to patch mappings ({len(face_to_patch_indices)})")
+
+        # Get face boundary edges
+        face_boundary_edges: list[tuple[int, int]
+                                  ] = compute_face_boundary_edges_affine(self.affine_manifold)
+
+        # Get boundary patch corners
+        for i, _ in enumerate(face_boundary_edges):
+            # Get two patch edge corners corresponding to the face edge
+            # WARNING: There are some magic numbers here from the construction
+            # of the twelve split
+            # FIXME Double check these numbers
+            face_index: int = face_boundary_edges[i][0]
+            face_vertex_index: int = (face_boundary_edges[i][1] + 1) % 3
+
+            first_patch_index: int = face_to_patch_indices[face_index][6 + (2 * face_vertex_index)]
+            first_patch_vertex_index: int = 1
+            second_patch_index: int = face_to_patch_indices[face_index][7 + (2 * face_vertex_index)]
+            second_patch_vertex_index: int = 0
+
+            # Skip faces without a patch
+            if (first_patch_index < 0) or (second_patch_index < 0):
+                continue
+
+            # Add patch boundary edges
+            patch_boundary_edges.append((first_patch_index, first_patch_vertex_index))
+            patch_boundary_edges.append((second_patch_index, second_patch_vertex_index))
+
+        return patch_boundary_edges
+
 
 # **************
 # Public Members
 # **************
 
-def compute_twelve_split_spline_patch_boundary_edges(F: MatrixXi,
+# TODO: refactor library to utilize optimized version above if possible.
+def compute_twelve_split_spline_patch_boundary_edges(F: MatrixNx3i,
                                                      face_to_patch_indices: list[list[int]]
                                                      ) -> list[tuple[int, int]]:
     """
     Used in generation of figures, animation, and algebraic contours.
+    Unoptimized version recalculating halfedge network from faces 
 
     :param F: [in] mesh faces
     :param face_to_patch_indices: [in] map from triangle mesh faces to the patches arising from it
@@ -614,7 +663,7 @@ def generate_twelve_split_data_matrix(corner_data: dict[int, TriangleCornerData]
 
 def generate_twelve_split_spline_patch_surface_mapping(
         corner_data: dict[int, TriangleCornerData],
-        midpoint_data: dict[int, TriangleMidpointData]) -> list[Matrix6x3f]:
+        midpoint_data: dict[int, TriangleMidpointData]) -> Matrix12x6x3f:
     """
     Generate twelve spline surface patch mapping coefficient matrix from corner
     and midpoint data according to the twelve-split Powell-Sabin formula.
@@ -640,10 +689,7 @@ def generate_twelve_split_spline_patch_surface_mapping(
     twelve_split_data = generate_twelve_split_data_matrix(corner_data, midpoint_data)
 
     # Build the surface mappings
-    surface_mappings: list[Matrix6x3f] = []  # list of length 12 with matrices shape (6, 3)
-    for i in range(12):
-        # shape maths: element (6, 3) = cofficient_matrices (6, 12) @ twelve_split_spline (12, 3)
-        surface_mappings.append(coefficient_matrices[i] @ twelve_split_data)
+    surface_mappings: Matrix12x6x3f = coefficient_matrices @ twelve_split_data
 
-    assert surface_mappings[0].shape == (6, 3)  # Lazy shape checking.
+    assert surface_mappings.shape == (12, 6, 3)
     return surface_mappings

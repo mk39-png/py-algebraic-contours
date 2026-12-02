@@ -80,8 +80,7 @@ def generate_algebraic_contours(camera_matrix: Matrix4x4f,
                                                                         optimization_params)
 
     # Get the boundary edges
-    patch_boundary_edges: list[tuple[int, int]] = (
-        compute_twelve_split_spline_patch_boundary_edges(F, spline_surface.face_to_patch_indices))
+    patch_boundary_edges: list[tuple[int, int]] = spline_surface.compute_patch_boundary_edges()
 
     # Build the contours
     logger.info("Computing contours...")
