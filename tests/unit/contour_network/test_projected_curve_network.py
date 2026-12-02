@@ -18,7 +18,7 @@ from pyalgcon.core.common import (NodeIndex, SegmentIndex,
                                   deserialize_list_list_varying_lengths_float)
 from pyalgcon.core.conic import Conic
 from pyalgcon.core.rational_function import RationalFunction
-from pyalgcon.utils.compute_intersections_testing_utils import (
+from pyalgcon.testing.compute_intersections_testing_utils import (
     compare_list_list_intersection_data_from_file,
     deserialize_list_list_intersection_data)
 from pyalgcon.utils.conic_testing_utils import deserialize_conics_from_file

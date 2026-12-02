@@ -18,7 +18,7 @@ from pyalgcon.core.common import (Matrix5x2f, Matrix5x3f, MatrixNx2f,
                                   compare_eigen_numpy_matrix,
                                   deserialize_eigen_matrix_csv_to_numpy)
 from pyalgcon.core.rational_function import RationalFunction
-from pyalgcon.utils.compute_intersections_testing_utils import (
+from pyalgcon.testing.compute_intersections_testing_utils import (
     compare_intersection_stats, deserialize_intersection_stats,
     deserialize_list_list_intersection_data)
 from pyalgcon.utils.rational_function_testing_utils import \

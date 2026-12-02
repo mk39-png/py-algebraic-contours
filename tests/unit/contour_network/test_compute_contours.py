@@ -20,7 +20,7 @@ from pyalgcon.core.conic import Conic
 from pyalgcon.core.rational_function import RationalFunction
 from pyalgcon.quadratic_spline_surface.twelve_split_spline import \
     TwelveSplitSplineSurface
-from pyalgcon.utils.compute_intersections_testing_utils import \
+from pyalgcon.testing.compute_intersections_testing_utils import \
     compare_list_list_intersection_data_from_file
 from pyalgcon.utils.conic_testing_utils import (compare_conics_from_file,
                                                 deserialize_conics_from_file)

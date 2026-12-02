@@ -12,8 +12,6 @@ Utility methods for testing compute_intersections.
 
 import pathlib
 
-import numpy.testing as npt
-
 from pyalgcon.contour_network.intersection_data import IntersectionData
 from pyalgcon.contour_network.intersection_heuristics import IntersectionStats
 from pyalgcon.core.common import float_equal, load_json
