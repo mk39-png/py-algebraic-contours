@@ -298,15 +298,13 @@ def _clipline(P: Matrix5x3f,
 
     E0: Vector3f = np.array([0,  _dot3(L, P[0]), 1], dtype=np.float64)
     En: Vector3f = np.array([1, _dot3(L, P[nP - 1]), 1], dtype=np.float64)
-    Ei: Vector3f = np.ndarray(shape=(3, ), dtype=np.float64)
-    L0i: Vector3f = np.zeros((3, ), dtype=np.float64)
-    Lni: Vector3f = np.zeros((3, ), dtype=np.float64)
-    V0i: Vector3f = np.zeros((3, ), dtype=np.float64)
-    Vni: Vector3f = np.zeros((3, ), dtype=np.float64)
+    Ei: Vector3f = np.empty(shape=(3, ), dtype=np.float64)
+    L0i: Vector3f
+    Lni: Vector3f
+    V0i: Vector3f
+    Vni: Vector3f
     v0x: Vector5f = np.zeros((5, ), dtype=np.float64)
-    v0x[0] = 0.0e0
     vnx: Vector5f = np.zeros((5, ), dtype=np.float64)
-    vnx[nP - 1] = 0.0e0
     ey: Vector3f = np.array([0, 1, 0], dtype=np.float64)
     t1: float
     t2: float
@@ -591,7 +589,8 @@ def split_bezier_curve_no_self_intersection(p: list[SpatialVector1d],
     if check_split_criteria(p):
         return
     if float_equal(start, end):
-        logger.error("Split until interval length zero")
+        if __debug__:
+            logger.error("Split until interval length zero")
         return
 
     q: list[SpatialVector1d]
