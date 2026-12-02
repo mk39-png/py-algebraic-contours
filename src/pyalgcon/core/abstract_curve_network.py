@@ -62,7 +62,7 @@ class AbstractCurveNetwork():
         Return the number of segments in the curve network.
         :return: number of segments
         """
-        return len(self.to_array)
+        return len(self._to_array)
 
     @property
     def num_nodes(self) -> int:
@@ -70,7 +70,7 @@ class AbstractCurveNetwork():
         Return the number of nodes in the curve network.
         :return: number of nodes
         """
-        return len(self.out_array)
+        return len(self._out_array)
 
     def next(self, segment_index: SegmentIndex) -> SegmentIndex:
         """
@@ -81,7 +81,7 @@ class AbstractCurveNetwork():
         """
         if not self._is_valid_segment_index(segment_index):
             return -1
-        return self.next_array[segment_index]
+        return self._next_array[segment_index]
 
     def prev(self, segment_index: SegmentIndex) -> SegmentIndex:
         """
@@ -92,7 +92,7 @@ class AbstractCurveNetwork():
         """
         if not self._is_valid_segment_index(segment_index):
             return -1
-        return self.prev_array[segment_index]
+        return self._prev_array[segment_index]
 
     def to(self, segment_index: SegmentIndex) -> NodeIndex:
         """
@@ -104,7 +104,7 @@ class AbstractCurveNetwork():
         """
         if not self._is_valid_segment_index(segment_index):
             return -1
-        return self.to_array[segment_index]
+        return self._to_array[segment_index]
 
     def from_(self, segment_index: SegmentIndex) -> NodeIndex:
         """
@@ -116,7 +116,7 @@ class AbstractCurveNetwork():
         """
         if not self._is_valid_segment_index(segment_index):
             return -1
-        return self.from_array[segment_index]
+        return self._from_array[segment_index]
 
     def intersection(self, node_index: NodeIndex) -> NodeIndex:
         """
@@ -128,7 +128,7 @@ class AbstractCurveNetwork():
         """
         if not self._is_valid_node_index(node_index):
             return -1
-        return self.intersection_array[node_index]
+        return self._intersection_array[node_index]
 
     def out(self, node_index: NodeIndex) -> SegmentIndex:
         """
@@ -139,7 +139,7 @@ class AbstractCurveNetwork():
         """
         if not self._is_valid_node_index(node_index):
             return -1
-        return self.out_array[node_index]
+        return self._out_array[node_index]
 
     def in_(self, node_index: NodeIndex) -> SegmentIndex:
         """
@@ -150,7 +150,7 @@ class AbstractCurveNetwork():
         """
         if not self._is_valid_node_index(node_index):
             return -1
-        return self.in_array[node_index]
+        return self._in_array[node_index]
 
     def update_topology(self,
                         to_array: list[NodeIndex],
@@ -251,49 +251,10 @@ class AbstractCurveNetwork():
         # Otherwise, interior intersection node
         return False
 
-    # ***********
-    # Getters
-    # ***********
-
-    @property
-    def next_array(self) -> list[SegmentIndex]:
-        """Retrieves next_array"""
-        return self._next_array
-
-    @property
-    def prev_array(self) -> list[SegmentIndex]:
-        """Retrieves prev_array"""
-        return self._prev_array
-
-    @property
-    def to_array(self) -> list[NodeIndex]:
-        """Retrieves to_array"""
-        return self._to_array
-
-    @property
-    def from_array(self) -> list[NodeIndex]:
-        """Retrieves from_array"""
-        return self._from_array
-
-    @property
-    def intersection_array(self) -> list[NodeIndex]:
-        """Retrieves intersection_array"""
-        return self._intersection_array
-
-    @property
-    def out_array(self) -> list[SegmentIndex]:
-        """Retrieves out_array"""
-        return self._out_array
-
-    @property
-    def in_array(self) -> list[SegmentIndex]:
-        """Retrieves in_array"""
-        return self._in_array
-
     # **********************
     #  Public/Helper methods
     # **********************
-    # NOTE: these were formerly included outside of the class...
+    # NOTE: these were formerly included outside of the class in ASOC
 
     @staticmethod
     def build_next_array(to_array: list[NodeIndex],
@@ -384,10 +345,10 @@ class AbstractCurveNetwork():
                                                     list[NodeIndex], list[SegmentIndex]]:
         """Implementation of the main constructor"""
         #  Build next arrays
-        next_array: list[SegmentIndex] = self.build_next_array(self.to_array, self.out_array)
-        prev_array: list[SegmentIndex] = self.build_prev_array(self.to_array, self.out_array)
-        from_array: list[NodeIndex] = self.build_from_array(self.to_array, self.out_array)
-        in_array: list[SegmentIndex] = self.build_in_array(self.to_array, self.out_array)
+        next_array: list[SegmentIndex] = self.build_next_array(self._to_array, self._out_array)
+        prev_array: list[SegmentIndex] = self.build_prev_array(self._to_array, self._out_array)
+        from_array: list[NodeIndex] = self.build_from_array(self._to_array, self._out_array)
+        in_array: list[SegmentIndex] = self.build_in_array(self._to_array, self._out_array)
 
         return next_array, prev_array, from_array, in_array
 
@@ -489,30 +450,30 @@ class AbstractCurveNetwork():
         num_nodes: int = self.num_nodes
 
         # Array size checks
-        if len(self.next_array) != num_segments:
+        if len(self._next_array) != num_segments:
             logger.error("Inconsistent next array")
             return False
-        if len(self.prev_array) != num_segments:
+        if len(self._prev_array) != num_segments:
             logger.error("Inconsistent prev array")
             return False
 
-        if len(self.to_array) != num_segments:
+        if len(self._to_array) != num_segments:
             logger.error("Inconsistent to array")
             return False
 
-        if len(self.from_array) != num_segments:
+        if len(self._from_array) != num_segments:
             logger.error("Inconsistent from array")
             return False
 
-        if len(self.intersection_array) != num_nodes:
+        if len(self._intersection_array) != num_nodes:
             logger.error("Inconsistent intersection array")
             return False
 
-        if len(self.out_array) != num_nodes:
+        if len(self._out_array) != num_nodes:
             logger.error("Inconsistent out array")
             return False
 
-        if len(self.in_array) != num_nodes:
+        if len(self._in_array) != num_nodes:
             logger.error("Inconsistent in array")
             return False
 
