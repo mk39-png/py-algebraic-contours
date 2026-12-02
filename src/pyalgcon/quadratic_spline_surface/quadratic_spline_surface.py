@@ -48,8 +48,9 @@ class QuadraticSplineSurface:
     - (de)serialization
     """
 
-    __slots__ = ("_patches", "_patches_bbox_x_min", "_patches_bbox_y_min",
-                 "hash_x_interval", "hash_y_interval",
+    __slots__ = ("_patches",
+                 "_patches_bbox_x_min", "_patches_bbox_y_min",
+                 "_hash_x_interval", "_hash_y_interval",
                  "_hash_table")
 
     def __init__(self, patches: list[QuadraticSplineSurfacePatch]) -> None:
@@ -65,19 +66,17 @@ class QuadraticSplineSurface:
         # Hash table parameters
         # TODO: these have been commented because they are not used for anything.
         self._patches_bbox_x_min: float = 0.0
-        # self.__patches_bbox_x_max: float = 0.0
+        # self._patches_bbox_x_max: float = 0.0
         self._patches_bbox_y_min: float = 0.0
-        # self.__patches_bbox_y_max: float = 0.0
-        self.hash_x_interval: float = 0.0
-        self.hash_y_interval: float = 0.0
+        # self._patches_bbox_y_max: float = 0.0
+        self._hash_x_interval: float = 0.0
+        self._hash_y_interval: float = 0.0
 
         # Hash table data in a 2D list of list[int]
         # NOTE: hash_table is HASH_TABLE_SIZE x HASH_TABLE_SIZE 2D list with elements list[int]
-        # TODO: utilize some sort of pythonic hash table type
-        # FIXME: I think the hash table is where everything goes wrong and is the one function
         self._hash_table: list[list[list[int]]] = self.compute_patch_hash_tables(patches)
 
-        # TODO: the below does not seem like it's used for anything yet
+        # NOTE: the below does not seem like it's used for anything yet in the original ASOC
         # self.reverse_hash_table: list[list[tuple[int, int]]]
 
     @classmethod
@@ -115,7 +114,7 @@ class QuadraticSplineSurface:
         return len(self._patches)
 
     @property
-    def hash_table(self) -> dict[int, dict[int, list[int]]]:
+    def hash_table(self) -> list[list[list[int]]]:
         """
         Get the hash table of the surface
         """
@@ -128,7 +127,7 @@ class QuadraticSplineSurface:
         """
         return self._patches[patch_index]
 
-    def evaluate_patch(self, patch_index: PatchIndex, domain_point: PlanarPoint) -> SpatialVector:
+    def evaluate_patch(self, patch_index: PatchIndex, domain_point: PlanarPoint) -> SpatialVector1d:
         """
         Evaluate the surface at a given patch and domain point
 
@@ -136,13 +135,13 @@ class QuadraticSplineSurface:
         :param domain_point: point in the patch domain to evaluate
         :return surface_point: output point on the surface
         """
-        surface_point: SpatialVector = self.get_patch(
+        surface_point: SpatialVector1d = self.get_patch(
             patch_index).evaluate(domain_point)
-        assert surface_point.shape == (1, 3)
+        assert surface_point.shape == (3, )
         return surface_point
 
     def evaluate_patch_normal(
-            self, patch_index: PatchIndex, domain_point: PlanarPoint) -> SpatialVector:
+            self, patch_index: PatchIndex, domain_point: PlanarPoint) -> SpatialVector1d:
         """
         Evaluate the surface normal at a given patch and domain point.
 
@@ -155,9 +154,9 @@ class QuadraticSplineSurface:
         :rtype: SpatialVector
         """
 
-        surface_normal: SpatialVector = self.get_patch(
+        surface_normal: SpatialVector1d = self.get_patch(
             patch_index).evaluate_normal(domain_point)
-        assert surface_normal.shape == (1, 3)
+        assert surface_normal.shape == (3, )
         return surface_normal
 
     def empty(self) -> bool:
@@ -193,7 +192,7 @@ class QuadraticSplineSurface:
 
     def triangulate_patch(self,
                           patch_index: PatchIndex,
-                          num_refinements: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+                          num_refinements: int) -> tuple[MatrixNx3f, MatrixNx3i, MatrixNx3f]:
         """
         Triangulate a given patch.
 
@@ -227,18 +226,18 @@ class QuadraticSplineSurface:
         num_subdivisions: int = surface_disc_params.num_subdivisions
 
         if self.empty():
-            V: MatrixNx3f = np.ndarray(shape=(0, 0), dtype=np.float64)
-            F: MatrixNx3i = np.ndarray(shape=(0, 0), dtype=np.int64)
-            N: MatrixNx3f = np.ndarray(shape=(0, 0), dtype=np.float64)
+            V: MatrixNx3f = np.empty(shape=(0, 0), dtype=np.float64)
+            F: MatrixNx3i = np.empty(shape=(0, 0), dtype=np.int64)
+            N: MatrixNx3f = np.empty(shape=(0, 0), dtype=np.float64)
             return V, F, N
 
         # ** Build triangulated surface as a copy **
         patch_index: PatchIndex = 0
 
         # Build patch 0 to get information like num_patch_vertices and num_patch_faces.
-        V_patch_0: np.ndarray[tuple[int], np.dtype[np.float64]]
-        F_patch_0: np.ndarray[tuple[int], np.dtype[np.int64]]
-        N_patch_0: np.ndarray[tuple[int], np.dtype[np.float64]]
+        V_patch_0: MatrixNx3f
+        F_patch_0: MatrixNx3i
+        N_patch_0: MatrixNx3f
         V_patch_0, F_patch_0, N_patch_0 = self.triangulate_patch(patch_index, num_subdivisions)
 
         num_patch_vertices: int = V_patch_0.shape[ROWS]
@@ -246,23 +245,22 @@ class QuadraticSplineSurface:
         patch_index += 1
 
         # Set the patch 0 inside V, F, and N of the surface.
-        V_tri: np.ndarray = np.zeros(shape=(num_patch_vertices * self.num_patches, 3),
+        V_tri: MatrixNx3f = np.zeros(shape=(num_patch_vertices * self.num_patches, 3),
                                      dtype=np.float64)
-        F_tri: np.ndarray = np.zeros(shape=(num_patch_faces * self.num_patches, 3),
+        F_tri: MatrixNx3i = np.zeros(shape=(num_patch_faces * self.num_patches, 3),
                                      dtype=np.int64)
-        N_tri: np.ndarray = np.zeros(shape=(num_patch_vertices * self.num_patches, 3),
+        N_tri: MatrixNx3f = np.zeros(shape=(num_patch_vertices * self.num_patches, 3),
                                      dtype=np.float64)
         V_tri[:num_patch_vertices, :] = V_patch_0
         F_tri[:num_patch_faces, :] = F_patch_0
         N_tri[:num_patch_vertices, :] = N_patch_0
 
         # Building the rest of the patches. (e.g. the rest of the shape V, F, and N)
-        # NOTE: expect V to be shape (235008, 3) for the Spot Control mesh
         while patch_index < self.num_patches:
             # NOTE: expect patches shape (24, 3) with num_subdivisions = 2 and the Spot Control mesh
-            V_patch: np.ndarray[tuple[int, int], np.dtype[np.float64]]
-            F_patch: np.ndarray[tuple[int, int], np.dtype[np.int64]]
-            N_patch: np.ndarray[tuple[int, int], np.dtype[np.float64]]
+            V_patch: MatrixNx3f
+            F_patch: MatrixNx3i
+            N_patch: MatrixNx3f
             V_patch, F_patch, N_patch = self.triangulate_patch(patch_index, num_subdivisions)
 
             # FIXME: values stop being set after a certain point....
@@ -281,9 +279,10 @@ class QuadraticSplineSurface:
             # XXX: need to increment patch_index
             patch_index += 1
 
-        logger.info("%s surface vertices", V_tri.shape[ROWS])
-        logger.info("%s surface faces", F_tri.shape[ROWS])
-        logger.info("%s surface normals", N_tri.shape[ROWS])
+        if __debug__:
+            logger.info("%s surface vertices", V_tri.shape[ROWS])
+            logger.info("%s surface faces", F_tri.shape[ROWS])
+            logger.info("%s surface normals", N_tri.shape[ROWS])
 
         return V_tri, F_tri, N_tri
 
@@ -296,8 +295,7 @@ class QuadraticSplineSurface:
         :return polyline: list of lists of polyline edges
         :rtype polyline: list[list[int]]
         """
-        # NOTE: This method also appears in contour_network folder in discretize.py,
-        # but is here for convenience and also for organization purposes.
+        # NOTE: In ASOC, this method was originally in discretize.cpp as well
         points: list[SpatialVector] = []
         polylines: list[list[int]] = []
 
@@ -329,11 +327,11 @@ class QuadraticSplineSurface:
         """
         Save the triangulated surface as an obj.
 
-        NOTE: Used in contour_network.py
-
         :param filename: filepath to save the obj
         :type filename: str
         """
+        # TODO: test this method
+
         # Generate mesh discretization
         V: np.ndarray
         # NOTE: TC and FTC intialization... is it equivalent to ASOC eigen code?
@@ -391,7 +389,6 @@ class QuadraticSplineSurface:
                                                             np.array(boundary_edges))
         patch_boundaries.set_color((0.670, 0.673, 0.292))
         patch_boundaries.set_radius(0.0005)
-        patch_boundaries.set_radius(0.0005)
         patch_boundaries.set_enabled(False)
 
     def view(self,
@@ -411,17 +408,17 @@ class QuadraticSplineSurface:
 
     def screenshot(self,
                    filename: pathlib.Path,
-                   camera_position: SpatialVector = np.array([[0.0, 0.0, 2.0]], dtype=np.float64),
-                   camera_target: SpatialVector = np.array([[0.0, 0.0, 0.0]], dtype=np.float64),
+                   camera_position: SpatialVector1d = np.array([0.0, 0.0, 2.0], dtype=np.float64),
+                   camera_target: SpatialVector1d = np.array([0.0, 0.0, 0.0], dtype=np.float64),
                    use_orthographic: bool = False) -> None:
         """
         Save a screenshot of the surface in the viewer.
 
         :param filename: file to save the screenshot.
         :type filename: str
-        :param camera_position: camera position for the screenshot. (np.ndarray shape (1, 3))
+        :param camera_position: camera position for the screenshot. (np.ndarray shape (3, ))
         :type camera_position: SpatialVector
-        :param camera_target: camera target for the screenshot. (np.ndarray shape (1, 3))
+        :param camera_target: camera target for the screenshot. (np.ndarray shape (3, ))
         :type camera_target: SpatialVector
         :param use_orthographic: use orthographic perspective if true.
         :type use_orthographic: bool
@@ -444,7 +441,7 @@ class QuadraticSplineSurface:
         Serialize the surface
         NOTE: used by write_spline()
 
-        patch information in the format
+        patch information in the format:
             patch
             cx a_0 a_u a_v a_uv a_uu a_vv
             cy a_1 a_u a_v a_uv a_uu a_vv
@@ -470,7 +467,7 @@ class QuadraticSplineSurface:
         NOTE: staticmethod so that this method could work without relying on
         class "self".
 
-        patch information in the format
+        patch information in the format:
             patch
             cx a_0 a_u a_v a_uv a_uu a_vv
             cy a_1 a_u a_v a_uv a_uu a_vv
@@ -524,7 +521,6 @@ class QuadraticSplineSurface:
 
         return patches
 
-    # TODO: this should be accessible OUTSIDE the class.
     def write_spline(self, filepath: str) -> None:
         """
         Write the surface serialization to file.
@@ -595,33 +591,20 @@ class QuadraticSplineSurface:
         ]
 
         # Compute bounding box for all the patches
-        # Alias for readability
         x_min: float
         x_max: float
         y_min: float
         y_max: float
-        x_min, x_max, y_min, y_max = self.__compute_patches_bbox(patches_ref)
+        x_min, x_max, y_min, y_max = self._compute_patches_bbox(patches_ref)
         self._patches_bbox_x_min = x_min
-        # self.__patches_bbox_x_max = x_max
+        # self._patches_bbox_x_max = x_max
         self._patches_bbox_y_min = y_min
-        # self.__patches_bbox_y_max = y_max
-
-        for i in range(1, num_patch):
-            if x_min > patches_ref[i].get_bbox_x_min():
-                x_min = patches_ref[i].get_bbox_x_min()
-            if x_max < patches_ref[i].get_bbox_x_max():
-                x_max = patches_ref[i].get_bbox_x_max()
-            if y_min > patches_ref[i].get_bbox_y_min():
-                y_min = patches_ref[i].get_bbox_y_min()
-            if y_max < patches_ref[i].get_bbox_y_max():
-                y_max = patches_ref[i].get_bbox_y_max()
+        # self._patches_bbox_y_max = y_max
 
         x_interval: float = (x_max - x_min) / hash_size_x
         y_interval: float = (y_max - y_min) / hash_size_y
-
-        # TODO: below are not used anywhere...
-        self.hash_x_interval = x_interval
-        self.hash_y_interval = y_interval
+        self._hash_x_interval = x_interval
+        self._hash_y_interval = y_interval
 
         eps: float = 1e-10
 
@@ -653,8 +636,8 @@ class QuadraticSplineSurface:
         assert point.shape == (2, )
 
         # TODO: might just want to do float division followed by int typecasting instead
-        hash_x = int((point[0] - self._patches_bbox_x_min) // self.hash_x_interval)
-        hash_y = int((point[1] - self._patches_bbox_y_min) // self.hash_y_interval)
+        hash_x = int((point[0] - self._patches_bbox_x_min) // self._hash_x_interval)
+        hash_y = int((point[1] - self._patches_bbox_y_min) // self._hash_y_interval)
 
         if (hash_x < 0) or (hash_x >= HASH_TABLE_SIZE):
             if __debug__:
@@ -672,7 +655,7 @@ class QuadraticSplineSurface:
     # Private Methods
     # ***************
 
-    def __is_valid_patch_index(self, patch_index: PatchIndex) -> bool:
+    def _is_valid_patch_index(self, patch_index: PatchIndex) -> bool:
         """
         Determine if a patch index is valid
         """
@@ -681,9 +664,9 @@ class QuadraticSplineSurface:
 
         return True
 
-    def __compute_patches_bbox(self,
-                               patches_ref: list[QuadraticSplineSurfacePatch]
-                               ) -> tuple[float, float, float, float]:
+    def _compute_patches_bbox(self,
+                              patches_ref: list[QuadraticSplineSurfacePatch]
+                              ) -> tuple[float, float, float, float]:
         """
         Compute bounding boxes for the patches.
         As in, calculates values for variables below:
@@ -701,14 +684,19 @@ class QuadraticSplineSurface:
         y_max: float = patches_ref[0].get_bbox_y_max()
 
         for i in range(1, self.num_patches):
-            if x_min > patches_ref[i].get_bbox_x_min():
-                x_min = patches_ref[i].get_bbox_x_min()
-            if x_max < patches_ref[i].get_bbox_x_max():
-                x_max = patches_ref[i].get_bbox_x_max()
-            if y_min > patches_ref[i].get_bbox_y_min():
-                y_min = patches_ref[i].get_bbox_y_min()
-            if y_max < patches_ref[i].get_bbox_y_max():
-                y_max = patches_ref[i].get_bbox_y_max()
+            cur_x_min: float = patches_ref[i].get_bbox_x_min()
+            cur_x_max: float = patches_ref[i].get_bbox_x_max()
+            cur_y_min: float = patches_ref[i].get_bbox_y_min()
+            cur_y_max: float = patches_ref[i].get_bbox_y_max()
+
+            if x_min > cur_x_min:
+                x_min = cur_x_min
+            if x_max < cur_x_max:
+                x_max = cur_x_max
+            if y_min > cur_y_min:
+                y_min = cur_y_min
+            if y_max < cur_y_max:
+                y_max = cur_y_max
 
         # Alias for readability.
         patches_bbox_x_min: float = x_min
