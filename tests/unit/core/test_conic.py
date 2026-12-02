@@ -31,9 +31,9 @@ def test_zero_case() -> None:
     conic = Conic(ConicType.UNKNOWN, P_coeffs, Q_coeffs)
     pullback: RationalFunction = conic.pullback_quadratic_function(1, F_coeffs)
 
-    assert (float_equal(pullback(-1.0)[0], 0.0))
-    assert (float_equal(pullback(0.0)[0], 0.0))
-    assert (float_equal(pullback(1.0)[0], 0.0))
+    assert (float_equal(pullback.evaluate(-1.0)[0], 0.0))
+    assert (float_equal(pullback.evaluate(0.0)[0], 0.0))
+    assert (float_equal(pullback.evaluate(1.0)[0], 0.0))
 
 
 @pytest.mark.unit
@@ -52,9 +52,9 @@ def test_unit_pullback_case() -> None:
     conic = Conic(ConicType.UNKNOWN, P_coeffs, Q_coeffs)
     pullback: RationalFunction = conic.pullback_quadratic_function(1, F_coeffs)
 
-    assert (float_equal(pullback(-1.0)[0], 1.0))
-    assert (float_equal(pullback(0.0)[0], 1.0))
-    assert (float_equal(pullback(1.0)[0], 1.0))
+    assert (float_equal(pullback.evaluate(-1.0)[0], 1.0))
+    assert (float_equal(pullback.evaluate(0.0)[0], 1.0))
+    assert (float_equal(pullback.evaluate(1.0)[0], 1.0))
 
 
 @pytest.mark.unit
@@ -71,6 +71,6 @@ def test_u_projection_case() -> None:
     conic = Conic(ConicType.UNKNOWN, P_coeffs, Q_coeffs)
     pullback: RationalFunction = conic.pullback_quadratic_function(1, F_coeffs)
 
-    assert float_equal(pullback(-1.0)[0], 0.0)
-    assert float_equal(pullback(0.0)[0], 1.0)
-    assert float_equal(pullback(1.0)[0], 2.0)
+    assert float_equal(pullback.evaluate(-1.0)[0], 0.0)
+    assert float_equal(pullback.evaluate(0.0)[0], 1.0)
+    assert float_equal(pullback.evaluate(1.0)[0], 2.0)

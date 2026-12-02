@@ -66,9 +66,9 @@ def test_zero_function() -> None:
 
     F_derivative: RationalFunction = F.compute_derivative()
 
-    assert float_equal(F_derivative(-1.0)[0], 0.0)
-    assert float_equal(F_derivative(0.0)[0], 0.0)
-    assert float_equal(F_derivative(1.0)[0], 0.0)
+    assert float_equal(F_derivative.evaluate(-1.0)[0], 0.0)
+    assert float_equal(F_derivative.evaluate(0.0)[0], 0.0)
+    assert float_equal(F_derivative.evaluate(1.0)[0], 0.0)
 
 
 def test_constant_function() -> None:
@@ -83,9 +83,9 @@ def test_constant_function() -> None:
 
     F_derivative: RationalFunction = F.compute_derivative()
 
-    assert float_equal(F_derivative(-1.0)[0], 0.0)
-    assert float_equal(F_derivative(0.0)[0],  0.0)
-    assert float_equal(F_derivative(1.0)[0],  0.0)
+    assert float_equal(F_derivative.evaluate(-1.0)[0], 0.0)
+    assert float_equal(F_derivative.evaluate(0.0)[0],  0.0)
+    assert float_equal(F_derivative.evaluate(1.0)[0],  0.0)
 
 
 def test_linear_function() -> None:
@@ -102,9 +102,9 @@ def test_linear_function() -> None:
     # F.compute_derivative(F_derivative)
     F_derivative: RationalFunction = F.compute_derivative()
 
-    assert float_equal(F_derivative(-1.0)[0], 2.0)
-    assert float_equal(F_derivative(0.0)[0],  2.0)
-    assert float_equal(F_derivative(1.0)[0],  2.0)
+    assert float_equal(F_derivative.evaluate(-1.0)[0], 2.0)
+    assert float_equal(F_derivative.evaluate(0.0)[0],  2.0)
+    assert float_equal(F_derivative.evaluate(1.0)[0],  2.0)
 
 
 def test_quadratic_function() -> None:
@@ -122,9 +122,9 @@ def test_quadratic_function() -> None:
     # F_derivative = RationalFunction.from_zero_function(4, 1)
     F_derivative: RationalFunction = F.compute_derivative()
 
-    assert float_equal(F_derivative(-1.0)[0], -4.0)
-    assert float_equal(F_derivative(0.0)[0],  -2.0)
-    assert float_equal(F_derivative(1.0)[0],  0.0)
+    assert float_equal(F_derivative.evaluate(-1.0)[0], -4.0)
+    assert float_equal(F_derivative.evaluate(0.0)[0],  -2.0)
+    assert float_equal(F_derivative.evaluate(1.0)[0],  0.0)
 
 
 def test_inverse_monomial_function() -> None:
@@ -138,9 +138,9 @@ def test_inverse_monomial_function() -> None:
     # F_derivative = RationalFunction.from_zero_function(4, 1)
     F_derivative: RationalFunction = F.compute_derivative()
 
-    assert float_equal(F_derivative(-1.0)[0], 2.0)
-    assert float_equal(F_derivative(1.0)[0], -2.0)
-    assert float_equal(F_derivative(2.0)[0], -0.25)
+    assert float_equal(F_derivative.evaluate(-1.0)[0], 2.0)
+    assert float_equal(F_derivative.evaluate(1.0)[0], -2.0)
+    assert float_equal(F_derivative.evaluate(2.0)[0], -0.25)
 
 
 def test_inverse_quadratic_function() -> None:
@@ -154,10 +154,10 @@ def test_inverse_quadratic_function() -> None:
     F_derivative: RationalFunction = F.compute_derivative()
 
     # -2t / (1 + t ^ 2) ^ 2
-    assert float_equal(F_derivative(-1.0)[0], 0.5)
-    assert float_equal(F_derivative(0.0)[0], 0.0)
-    assert float_equal(F_derivative(1.0)[0], -0.5)
-    assert float_equal(F_derivative(2.0)[0], -0.16)
+    assert float_equal(F_derivative.evaluate(-1.0)[0], 0.5)
+    assert float_equal(F_derivative.evaluate(0.0)[0], 0.0)
+    assert float_equal(F_derivative.evaluate(1.0)[0], -0.5)
+    assert float_equal(F_derivative.evaluate(2.0)[0], -0.16)
 
 
 def test_rational_function() -> None:
@@ -170,10 +170,10 @@ def test_rational_function() -> None:
     # F_derivative = RationalFunction.from_zero_function(4, 1)
     F_derivative: RationalFunction = F.compute_derivative()
 
-    assert float_equal(F_derivative(-1.0)[0], 0.5)
-    assert float_equal(F_derivative(0.0)[0], 1.0)
-    assert float_equal(F_derivative(1.0)[0], -0.5)
-    assert float_equal(F_derivative(2.0)[0], -0.28)
+    assert float_equal(F_derivative.evaluate(-1.0)[0], 0.5)
+    assert float_equal(F_derivative.evaluate(0.0)[0], 1.0)
+    assert float_equal(F_derivative.evaluate(1.0)[0], -0.5)
+    assert float_equal(F_derivative.evaluate(2.0)[0], -0.28)
 
 
 def test_planar_rational_function() -> None:
@@ -193,12 +193,12 @@ def test_planar_rational_function() -> None:
     # FIXME: the whole non-scalar, non-vector F_derivative results might cause a lot of problems
     # -2t / (1 + t ^ 2) ^ 2
     # (1 - 2t - t ^ 2) / (1 + t ^ 2) ^ 2
-    assert float_equal(F_derivative(-1.0)[0], 0.5)
-    assert float_equal(F_derivative(0.0)[0], 0.0)
-    assert float_equal(F_derivative(1.0)[0], -0.5)
-    assert float_equal(F_derivative(2.0)[0], -0.16)
+    assert float_equal(F_derivative.evaluate(-1.0)[0], 0.5)
+    assert float_equal(F_derivative.evaluate(0.0)[0], 0.0)
+    assert float_equal(F_derivative.evaluate(1.0)[0], -0.5)
+    assert float_equal(F_derivative.evaluate(2.0)[0], -0.16)
 
-    assert float_equal(F_derivative(-1.0)[1], 0.5)
-    assert float_equal(F_derivative(0.0)[1], 1.0)
-    assert float_equal(F_derivative(1.0)[1], -0.5)
-    assert float_equal(F_derivative(2.0)[1], -0.28)
+    assert float_equal(F_derivative.evaluate(-1.0)[1], 0.5)
+    assert float_equal(F_derivative.evaluate(0.0)[1], 1.0)
+    assert float_equal(F_derivative.evaluate(1.0)[1], -0.5)
+    assert float_equal(F_derivative.evaluate(2.0)[1], -0.28)
