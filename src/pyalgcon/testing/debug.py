@@ -21,7 +21,7 @@ import numpy.testing as npt
 from pyalgcon.core.affine_manifold import (EdgeManifoldChart,
                                            FaceManifoldChart,
                                            VertexManifoldChart)
-from pyalgcon.core.common import FLOAT_EQUAL_PRECISION, Vector1D
+from pyalgcon.core.common import FLOAT_EQUAL_PRECISION, Vector1D, load_json
 
 logger: logging.Logger = logging.getLogger(__name__)
 
