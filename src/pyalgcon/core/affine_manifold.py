@@ -550,7 +550,7 @@ class AffineManifold:
 
         return is_cone_corner
 
-    def compute_cone_points(self, V: MatrixNx3f) -> np.ndarray:
+    def compute_cone_points(self, V: MatrixNx3f) -> MatrixNx3f:
         """
         Compute a matrix of cone point positions from mesh vertex.
 
@@ -558,7 +558,7 @@ class AffineManifold:
         :return cone_points: cone positions w.r.t. V
         """
         # Compute the cone indices
-        cones: list[Index] = self.compute_cones()
+        cones: Vector1D = np.array(self.compute_cones(), dtype=np.intp)
 
         # Build the cone points from the vertex set
         num_cones: Index = len(cones)
@@ -567,9 +567,9 @@ class AffineManifold:
         # TODO: confirm shaping of cone_points to match with appropriate typedef
         cone_points: MatrixNx3f = MatrixNx3f(shape=(num_cones, V.shape[1]))
 
-        for i in range(num_cones):
-            ci: Index = cones[i]
-            cone_points[i, :] = V[ci, :]
+        indices: Vector1D = np.arange(num_cones)
+        cone_indices: Vector1D = cones[indices]
+        cone_points[indices] = V[cone_indices]
 
         return cone_points
 
@@ -1022,29 +1022,21 @@ class AffineManifold:
 
     def _build_lengths_from_global_uv(self,
                                       F: MatrixNx3i,
-                                      global_uv: np.ndarray) -> list[list[float]]:
+                                      global_uv: MatrixNx2f) -> MatrixNx3f:
         """
         Build a corner-indexed metric for a surface with a global parametrization
         """
-
         num_faces: Index = F.shape[ROWS]
         face_size: Index = F.shape[COLS]
         assert face_size == 3
 
-        l: list[list[float]] = [
-            [PLACEHOLDER_VALUE, PLACEHOLDER_VALUE, PLACEHOLDER_VALUE] for _ in range(num_faces)
-        ]
+        # For every vertex in a face
+        j: Vector3i = np.arange(face_size)
 
-        # Iterate over faces
-        for i in range(num_faces):
-            # Iterate over vertices in face i
-            for j in range(face_size):
-                # Get the length of the edge opposite face vertex j
-                prev_uv: PlanarPoint1d = global_uv[F[i, (j + 2) % face_size], :]
-                next_uv: PlanarPoint1d = global_uv[F[i, (j + 1) % face_size], :]
-                edge_vector: PlanarPoint1d = prev_uv - next_uv
-                assert edge_vector.shape == (2, )
-                l[i][j] = np.linalg.norm(edge_vector)
+        # Get the length of the edge opposite face vertex j
+        prev_uv: MatrixNx3x2f = global_uv[F[:, (j + 2) % face_size], :]
+        next_uv: MatrixNx3x2f = global_uv[F[:, (j + 1) % face_size], :]
+        l: MatrixNx3f = np.linalg.norm(prev_uv - next_uv, axis=-1)
 
         return l
 
