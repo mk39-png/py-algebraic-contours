@@ -22,8 +22,8 @@ from pyalgcon.quadratic_spline_surface.twelve_split_spline import \
     TwelveSplitSplineSurface
 from pyalgcon.testing.compute_intersections_testing_utils import \
     compare_list_list_intersection_data_from_file
-from pyalgcon.utils.conic_testing_utils import (compare_conics_from_file,
-                                                deserialize_conics_from_file)
+from pyalgcon.testing.conic_testing_utils import (compare_conics_from_file,
+                                                  deserialize_conics_from_file)
 from pyalgcon.utils.rational_function_testing_utils import (
     compare_rational_functions_from_file,
     deserialize_rational_functions_from_file)

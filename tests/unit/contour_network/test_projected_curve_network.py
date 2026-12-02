@@ -21,7 +21,7 @@ from pyalgcon.core.rational_function import RationalFunction
 from pyalgcon.testing.compute_intersections_testing_utils import (
     compare_list_list_intersection_data_from_file,
     deserialize_list_list_intersection_data)
-from pyalgcon.utils.conic_testing_utils import deserialize_conics_from_file
+from pyalgcon.testing.conic_testing_utils import deserialize_conics_from_file
 from pyalgcon.utils.projected_curve_networks_utils import (
     NodeGeometry, SegmentGeometry, _deserialize_list_node_geometry,
     _deserialize_list_segment_geometry,

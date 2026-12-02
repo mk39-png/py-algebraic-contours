@@ -14,8 +14,8 @@ from pyalgcon.core.common import (NodeIndex, SegmentIndex, arange, float_equal,
                                   load_json, vector_equal)
 from pyalgcon.core.conic import Conic
 from pyalgcon.core.rational_function import RationalFunction
-from pyalgcon.utils.conic_testing_utils import (compare_conics,
-                                                deserialize_conic)
+from pyalgcon.testing.conic_testing_utils import (compare_conics,
+                                                  deserialize_conic)
 from pyalgcon.utils.rational_function_testing_utils import (
     compare_rational_functions, deserialize_rational_function)
 
