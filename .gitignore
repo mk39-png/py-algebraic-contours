@@ -12,3 +12,4 @@ output/
 *.log
 *.c
 *.pyd
+*.svg
