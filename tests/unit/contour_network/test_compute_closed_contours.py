@@ -17,7 +17,7 @@ from pyalgcon.core.common import (compare_eigen_numpy_matrix,
                                   compare_list_list_varying_lengths,
                                   float_equal)
 from pyalgcon.core.rational_function import RationalFunction
-from pyalgcon.utils.rational_function_testing_utils import \
+from pyalgcon.testing.rational_function_testing_utils import \
     deserialize_rational_functions_from_file
 
 

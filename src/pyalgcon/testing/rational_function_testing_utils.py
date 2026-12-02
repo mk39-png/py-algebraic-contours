@@ -19,6 +19,11 @@ from pyalgcon.core.rational_function import RationalFunction
 # rational_function.py itself.
 
 
+# TODO: rename filename to include _ prefix and move to _testing folder
+# rather than in utils...
+# B/c they are utils... but for testing...
+
+
 def compare_rational_functions_from_file(filepath: pathlib.Path,
                                          rational_functions_test: list[RationalFunction]) -> None:
     """

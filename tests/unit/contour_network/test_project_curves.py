@@ -12,7 +12,7 @@ import numpy as np
 from pyalgcon.contour_network.project_curves import project_curves
 from pyalgcon.core.common import Matrix3x3f
 from pyalgcon.core.rational_function import RationalFunction
-from pyalgcon.utils.rational_function_testing_utils import (
+from pyalgcon.testing.rational_function_testing_utils import (
     compare_rational_functions_from_file,
     deserialize_rational_functions_from_file)
 

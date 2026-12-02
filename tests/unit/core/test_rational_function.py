@@ -11,7 +11,7 @@ from pyalgcon.core.common import (Matrix3x2f, SpatialVector1d, Vector3f,
                                   deserialize_eigen_matrix_csv_to_numpy,
                                   float_equal)
 from pyalgcon.core.rational_function import RationalFunction
-from pyalgcon.utils.rational_function_testing_utils import \
+from pyalgcon.testing.rational_function_testing_utils import \
     deserialize_rational_functions_from_file
 
 # def test_deserialize_rational_functions():

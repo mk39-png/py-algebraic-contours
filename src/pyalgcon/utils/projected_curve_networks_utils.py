@@ -16,7 +16,7 @@ from pyalgcon.core.conic import Conic
 from pyalgcon.core.rational_function import RationalFunction
 from pyalgcon.testing.conic_testing_utils import (compare_conics,
                                                   deserialize_conic)
-from pyalgcon.utils.rational_function_testing_utils import (
+from pyalgcon.testing.rational_function_testing_utils import (
     compare_rational_functions, deserialize_rational_function)
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -873,7 +873,8 @@ def is_valid_next_prev_pair(next_: list[int], prev: list[int]) -> bool:
     return True
 
 # **********************
-# Testing Helper Methods
+# Testing Helper Methods,
+# TODO: move to new file...
 # **********************
 
 

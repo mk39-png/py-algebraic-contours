@@ -22,7 +22,7 @@ from pyalgcon.testing.conic_testing_utils import deserialize_conics_from_file
 from pyalgcon.testing.debug import (
     compare_list_list_varying_lengths_float_from_file,
     deserialize_list_list_varying_lengths_from_file)
-from pyalgcon.utils.rational_function_testing_utils import \
+from pyalgcon.testing.rational_function_testing_utils import \
     deserialize_rational_functions_from_file
 
 

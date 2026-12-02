@@ -22,6 +22,8 @@ from pyalgcon.testing.compute_intersections_testing_utils import (
     compare_list_list_intersection_data_from_file,
     deserialize_list_list_intersection_data)
 from pyalgcon.testing.conic_testing_utils import deserialize_conics_from_file
+from pyalgcon.testing.rational_function_testing_utils import \
+    deserialize_rational_functions_from_file
 from pyalgcon.utils.projected_curve_networks_utils import (
     NodeGeometry, SegmentGeometry, _deserialize_list_node_geometry,
     _deserialize_list_segment_geometry,
@@ -30,8 +32,6 @@ from pyalgcon.utils.projected_curve_networks_utils import (
     connect_segment_intersections, deserialize_segment_labels,
     remove_redundant_intersections, split_segments_at_cusps,
     split_segments_at_intersections)
-from pyalgcon.utils.rational_function_testing_utils import \
-    deserialize_rational_functions_from_file
 
 # ************************
 # Main Test Cases

@@ -24,7 +24,7 @@ from pyalgcon.testing.compute_intersections_testing_utils import \
     compare_list_list_intersection_data_from_file
 from pyalgcon.testing.conic_testing_utils import (compare_conics_from_file,
                                                   deserialize_conics_from_file)
-from pyalgcon.utils.rational_function_testing_utils import (
+from pyalgcon.testing.rational_function_testing_utils import (
     compare_rational_functions_from_file,
     deserialize_rational_functions_from_file)
 

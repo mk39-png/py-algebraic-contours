@@ -21,7 +21,7 @@ from pyalgcon.core.rational_function import RationalFunction
 from pyalgcon.testing.compute_intersections_testing_utils import (
     compare_intersection_stats, deserialize_intersection_stats,
     deserialize_list_list_intersection_data)
-from pyalgcon.utils.rational_function_testing_utils import \
+from pyalgcon.testing.rational_function_testing_utils import \
     deserialize_rational_functions_from_file
 
 # ********************
