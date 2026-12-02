@@ -76,7 +76,14 @@ VectorX = np.ndarray  # shape (n, )... sometimes. Oftentimes it's shape (n, 1) o
 # I don't see the point of having Vector2D if it will just be more confusing.
 Vector2D = np.ndarray
 Vector1D = np.ndarray  # shape (n, )
+VectorNb = np.ndarray  # shape (n, )
+VectorNi = np.ndarray  # shape (n, )
+VectorNf = np.ndarray  # shape (n, )
+
+
 MatrixNx2f = np.ndarray
+MatrixNx2b = np.ndarray
+
 MatrixNx3 = np.ndarray[tuple[int, int], np.dtype[np.float64]]
 Matrix6xNi = np.ndarray
 Matrix3x6r = np.ndarray
@@ -118,6 +125,7 @@ Matrix12x6x12f = np.ndarray
 Matrix12x3x3f = np.ndarray
 Matrix3x2x2f = np.ndarray
 Matrix3x2x3f = np.ndarray
+Matrix3x3x2f = np.ndarray
 
 TwelveSplitGradient = np.ndarray  # shape (36, 1)
 TwelveSplitHessian = np.ndarray  # shape (36, 36)
