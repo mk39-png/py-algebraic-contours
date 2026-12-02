@@ -217,14 +217,14 @@ class ConvexPolygon:
         """
         assert vertices.shape == (3, 2)
         num_vertices: int = vertices.shape[ROWS]
-        boundary_segments_coeffs: list[Vector3f] = []
+        boundary_segments_coeffs: Matrix3x3f = np.empty(shape=(3, 3), dtype=np.float64)
 
         # TODO: is the below the dynamic sizing of arrays that I needed to avoid?
         for i in range(num_vertices):
             line_coeffs: Vector3f
             line_coeffs = compute_line_between_points(vertices[i, :],
                                                       vertices[(i + 1) % num_vertices, :])
-            boundary_segments_coeffs.append(line_coeffs)
+            boundary_segments_coeffs[i] = line_coeffs
 
         assert len(boundary_segments_coeffs) == num_vertices
         assert boundary_segments_coeffs[0].shape == (3, )  # lazy check
