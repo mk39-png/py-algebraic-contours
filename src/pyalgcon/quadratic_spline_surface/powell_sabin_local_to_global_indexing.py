@@ -22,7 +22,7 @@ from pyalgcon.core.common import (COLS, PLACEHOLDER_VALUE, ROWS, Index,
                                   MatrixNx3x3f, SpatialVector1d,
                                   TwelveSplitGradient, TwelveSplitHessian,
                                   Vector1D, Vector3f, Vector27f, Vector36f,
-                                  Vector36i)
+                                  Vector36i, Vector1296f, Vector1296i)
 from pyalgcon.core.differentiable_variable import \
     generate_local_variable_matrix_index
 from pyalgcon.core.halfedge import Halfedge
@@ -739,7 +739,9 @@ def update_energy_quadratic(local_derivatives: TwelveSplitGradient,  # shape (36
                             local_hessian: TwelveSplitHessian,  # shape (36, 36)
                             local_to_global_map: Vector36f,
                             derivatives_ref: Vector1D,
-                            hessian_entries_ref: list[tuple[int, int, float]]
+                            global_indices_i_ref: list[Vector1296i],
+                            global_indices_j_ref: list[Vector1296i],
+                            hessian_values_ref: list[Vector1296f]
                             ) -> None:
     """
     Update global energy, derivatives, and hessian with local per face values
@@ -755,9 +757,9 @@ def update_energy_quadratic(local_derivatives: TwelveSplitGradient,  # shape (36
     :param local_to_global_map: [in] map from local to global DOF indices
 
     :param derivatives_ref:     [out] global energy gradient
-    :param hessian_entries_ref: [out] 
-        list of tuple of global energy Hessian index i, global energy Hessian index j, 
-        and global energy Hessian
+    :param global_indices_ref_i: [out] global energy Hessian indices i
+    :param global_indices_ref_j: [out] global energy Hessian indices j
+    :param hessian_values_ref: [out] global energy Hessian values
     """
     if __debug__:
         logger.info("Local to global map: %s", local_to_global_map)
@@ -785,8 +787,9 @@ def update_energy_quadratic(local_derivatives: TwelveSplitGradient,  # shape (36
         valid_global_indices, valid_global_indices, indexing='ij')
 
     # Update hessian entries
-    hessian_entries_ref.extend(
-        zip(global_indices_i.ravel(), global_indices_j.ravel(), hessian_values.ravel()))
+    global_indices_i_ref.append(global_indices_i.ravel())
+    global_indices_j_ref.append(global_indices_j.ravel())
+    hessian_values_ref.append(hessian_values.ravel())
 
 
 def build_face_variable_vector(variables: list,

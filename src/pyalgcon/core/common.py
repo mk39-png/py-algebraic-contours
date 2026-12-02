@@ -66,6 +66,9 @@ Vector13f = np.ndarray
 Vector27f = np.ndarray
 Vector36f = np.ndarray
 Vector36i = np.ndarray
+Vector1296i = np.ndarray
+Vector1296f = np.ndarray
+
 
 VectorX = np.ndarray  # shape (n, )... sometimes. Oftentimes it's shape (n, 1) or (1, n)...
 # shape (1, n) (or sometimes shape (n, 1) as in the case of optimize_spline_surface)...
@@ -110,6 +113,7 @@ Matrix13x3f = np.ndarray
 Matrix36x12f = np.ndarray
 Matrix36x36f = np.ndarray
 Matrix36x36i = np.ndarray
+Matrix12x6x3f = np.ndarray
 Matrix12x6x12f = np.ndarray
 Matrix12x3x3f = np.ndarray
 Matrix3x2x2f = np.ndarray

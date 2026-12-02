@@ -11,7 +11,8 @@ from pyalgcon.core.affine_manifold import AffineManifold
 from pyalgcon.core.common import (ROWS, Index, Matrix2x3r, SpatialVector,
                                   SpatialVector1d, TwelveSplitGradient,
                                   TwelveSplitHessian, Vector1D, Vector36f,
-                                  Vector36i, compare_eigen_numpy_matrix,
+                                  Vector36i, Vector1296f, Vector1296i,
+                                  compare_eigen_numpy_matrix,
                                   index_vector_complement)
 from pyalgcon.core.halfedge import Halfedge
 from pyalgcon.quadratic_spline_surface.optimize_spline_surface import (
@@ -212,7 +213,11 @@ def test_update_energy_quadratic():
     derivatives_control: Vector1D = np.random.rand(36)
     hessian_entries_control: list[tuple[int, int, float]] = []
     derivatives_test = derivatives_control.copy()
-    hessian_entries_test: list[tuple[int, int, float]] = []
+
+    global_indices_i_test: list[Vector1296i] = []
+    global_indices_j_test: list[Vector1296i] = []
+    hessian_values_test: list[Vector1296f] = []
+
     local_to_global_map = np.arange(-1, 35)
     # local_to_global_map = np.random.randint(-1, 36, size=36)
     local_derivatives: TwelveSplitGradient = magnitude * \
@@ -236,9 +241,18 @@ def test_update_energy_quadratic():
                                 local_hessian,
                                 local_to_global_map,
                                 derivatives_test,
-                                hessian_entries_test)
+                                global_indices_i_test,
+                                global_indices_j_test,
+                                hessian_values_test)
+
+    hessian_entries_test = np.column_stack((
+        np.concatenate(global_indices_i_test),
+        np.concatenate(global_indices_j_test),
+        np.concatenate(hessian_values_test)))
 
     # Checking original output versus Claude-optimized version
+    assert derivatives_test.shape == derivatives_control.shape
+    assert len(hessian_entries_control) == len(hessian_entries_test)
     npt.assert_allclose(derivatives_test, derivatives_control)
     npt.assert_allclose(np.array(hessian_entries_test),
                         np.array(hessian_entries_control))

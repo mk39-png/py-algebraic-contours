@@ -18,8 +18,8 @@ from pyalgcon.core.common import (COLS, ROWS, Index, Matrix2x3r, Matrix3x2f,
                                   MatrixNx3x2x3, MatrixNx3x3f, MatrixXf,
                                   MatrixXi, SpatialVector, SpatialVector1d,
                                   TwelveSplitGradient, TwelveSplitHessian,
-                                  Vector1D, Vector3f, Vector36f, VectorX,
-                                  find_face_vertex_index,
+                                  Vector1D, Vector3f, Vector36f, Vector1296f,
+                                  Vector1296i, VectorX, find_face_vertex_index,
                                   index_vector_complement)
 from pyalgcon.core.halfedge import Halfedge
 from pyalgcon.quadratic_spline_surface.compute_local_twelve_split_hessian import (
@@ -456,7 +456,10 @@ def compute_twelve_split_energy_quadratic(
     num_independent_variables: int = 9 * num_variable_vertices + 3 * num_variable_edges
     energy: float = 0.0
     derivatives: Vector1D = np.zeros(shape=(num_independent_variables, ), dtype=np.float64)
-    hessian_entries: list[tuple[int, int, float]] = []
+    global_indices_i: list[Vector1296i] = []
+    global_indices_j: list[Vector1296i] = []
+    hessian_values: list[Vector1296f] = []
+
     F: MatrixXi = manifold.faces
     num_faces = manifold.num_faces
 
@@ -601,18 +604,15 @@ def compute_twelve_split_energy_quadratic(
                                 local_hessian,
                                 local_to_global_map,
                                 derivatives,
-                                hessian_entries)
+                                global_indices_i,
+                                global_indices_j,
+                                hessian_values)
 
-    # Set hessian from the triplets
+    # Join list of arrays of shape (1296, ) into one contiguous array
     # https://stackoverflow.com/questions/65126682/create-sparse-matrix-from-list-of-tuples
-    global_indices_i: tuple[int, ...]  # equivalent to rows
-    global_indices_j: tuple[int, ...]  # equivalent to cols
-    hessian_values:   tuple[float, ...]  # equivalent to data
-    global_indices_i, global_indices_j, hessian_values = zip(*hessian_entries)
-
-    rows: Vector1D = np.array(global_indices_i, dtype=np.int64)
-    cols: Vector1D = np.array(global_indices_j, dtype=np.int64)
-    data: Vector1D = np.array(hessian_values, dtype=np.float64)
+    rows: Vector1D = np.concatenate(global_indices_i, dtype=np.int64)
+    cols: Vector1D = np.concatenate(global_indices_j, dtype=np.int64)
+    data: Vector1D = np.concatenate(hessian_values, dtype=np.float64)
 
     # NOTE: Cholespy needed to be modified to treat "positive definite" warning not
     # as an error like in ASOC CHOLMOD.
