@@ -16,11 +16,11 @@ from pyalgcon.core.common import (Vector1D, compare_eigen_numpy_matrix,
                                   deserialize_eigen_matrix_csv_to_numpy)
 from pyalgcon.core.conic import Conic
 from pyalgcon.core.rational_function import RationalFunction
-from pyalgcon.debug.debug import (
-    compare_list_list_varying_lengths_float_from_file,
-    deserialize_list_list_varying_lengths_from_file)
 from pyalgcon.quadratic_spline_surface.twelve_split_spline import \
     TwelveSplitSplineSurface
+from pyalgcon.testing.debug import (
+    compare_list_list_varying_lengths_float_from_file,
+    deserialize_list_list_varying_lengths_from_file)
 from pyalgcon.utils.conic_testing_utils import deserialize_conics_from_file
 from pyalgcon.utils.rational_function_testing_utils import \
     deserialize_rational_functions_from_file
