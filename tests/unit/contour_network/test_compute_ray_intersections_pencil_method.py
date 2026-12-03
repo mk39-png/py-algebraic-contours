@@ -19,6 +19,8 @@ from pyalgcon.core.common import (Matrix2x3f, PlanarPoint1d, Vector6f,
                                   deserialize_eigen_matrix_csv_to_numpy)
 from pyalgcon.quadratic_spline_surface.quadratic_spline_surface_patch import \
     QuadraticSplineSurfacePatch
+from pyalgcon.testing.quadratic_spline_surface_patch_testing_utils import \
+    init_from_json_file
 
 
 def test_compute_spline_surface_patch_ray_intersections_pencil_method(testing_fileinfo) -> None:
@@ -40,6 +42,10 @@ def test_compute_spline_surface_patch_ray_intersections_pencil_method(testing_fi
         spline_surface_patch: QuadraticSplineSurfacePatch = (
             QuadraticSplineSurfacePatch.init_from_json_file(
                 filepath / "spline_surface_patch" / f"{i}.json"))
+
+        spline_surface_patch: QuadraticSplineSurfacePatch = init_from_json_file(
+            filepath / "spline_surface_patch" / f"{i}.json")
+
         ray_mapping_coeffs: Matrix2x3f = deserialize_eigen_matrix_csv_to_numpy(
             filepath / "ray_mapping_coeffs" / f"{i}.csv")
         ray_intersections_call_in: int = deserialize_eigen_matrix_csv_to_numpy(
