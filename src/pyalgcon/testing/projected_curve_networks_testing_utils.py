@@ -1,9 +1,10 @@
 from typing import Any
 
-from pyalgcon.core.common import NodeIndex, load_json
+from pyalgcon.core.common import NodeIndex
 import pathlib
 
 from pyalgcon.testing.conic_testing_utils import compare_conics, deserialize_conic
+from pyalgcon.testing.debug import load_json
 from pyalgcon.testing.rational_function_testing_utils import compare_rational_functions, deserialize_rational_function
 from pyalgcon.utils.projected_curve_networks_utils import GeometricData, NodeGeometry, SegmentGeometry
 

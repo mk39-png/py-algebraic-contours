@@ -9,9 +9,10 @@ from typing import Any
 import numpy as np
 import numpy.testing as npt
 
-from pyalgcon.core.common import float_equal, load_json
+from pyalgcon.core.common import float_equal
 from pyalgcon.core.conic import Conic, ConicType
 from pyalgcon.core.interval import Interval
+from pyalgcon.testing.debug import load_json
 
 
 def _string_to_conictype(type_string: str) -> ConicType:

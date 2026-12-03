@@ -11,6 +11,7 @@ Utilizes and centralizes absolute file paths.
 """
 
 import csv
+import json
 import logging
 import pathlib
 from typing import Any  # used for testing
@@ -21,7 +22,7 @@ import numpy.testing as npt
 from pyalgcon.core.affine_manifold import (EdgeManifoldChart,
                                            FaceManifoldChart,
                                            VertexManifoldChart)
-from pyalgcon.core.common import FLOAT_EQUAL_PRECISION, Vector1D, load_json
+from pyalgcon.core.common import FLOAT_EQUAL_PRECISION, Vector1D
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -110,6 +111,30 @@ def deserialize_list_list_varying_lengths_from_file(filepath: pathlib.Path) -> l
             rows_control.append(parsed)
 
     return rows_control
+
+
+# **********************
+# Debug/Helper Methods (keep here for now, especially when comparing later contours code)
+# **********************
+
+
+def load_json(filepath: pathlib.Path) -> list[dict] | list[list[dict]] | list[list[list]]:
+    """
+    Used by affine_manifold tests.
+    Parses a list of dataclasses.
+    """
+    obj: list[list[dict]] | list[dict] | list[list[list]] | None = None
+
+    with open(filepath, 'r', encoding='utf-8') as file:
+        try:
+            obj = json.load(file)
+        except Exception as e:
+            raise OSError(f"Error in JSON parsing at {filepath}") from e
+
+    if obj is None:
+        raise ValueError(f"Failure to read obj at file {filepath}")
+
+    return obj
 
 
 #

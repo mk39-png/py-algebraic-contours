@@ -2,10 +2,11 @@ import pathlib
 
 import numpy as np
 
-from pyalgcon.core.common import Matrix6x3f, Matrix6x3r, Vector3f, load_json
+from pyalgcon.core.common import Matrix6x3f, Matrix6x3r, Vector3f
 from pyalgcon.core.convex_polygon import ConvexPolygon
 from pyalgcon.quadratic_spline_surface.quadratic_spline_surface_patch import \
     QuadraticSplineSurfacePatch
+from pyalgcon.testing.debug import load_json
 
 
 def init_from_json_file(filename: pathlib.Path) -> QuadraticSplineSurfacePatch:

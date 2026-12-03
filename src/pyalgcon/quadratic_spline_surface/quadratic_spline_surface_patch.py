@@ -3,7 +3,6 @@ Representation for quadratic surface patches with convex domains.
 """
 import logging
 import os
-import pathlib
 from typing import TextIO
 
 import numpy as np
@@ -15,9 +14,7 @@ from pyalgcon.core.bivariate_quadratic_function import (
 from pyalgcon.core.common import (ROWS, Matrix2x2f, Matrix3x2r, Matrix6x3f,
                                   Matrix6x3r, Matrix6x6r, MatrixNx2f,
                                   PlanarPoint1d, SpatialVector,
-                                  SpatialVector1d, Vector3f,
-                                  compute_point_cloud_bounding_box, load_json,
-                                  unimplemented)
+                                  SpatialVector1d, compute_point_cloud_bounding_box, unimplemented)
 from pyalgcon.core.convex_polygon import ConvexPolygon
 from pyalgcon.core.evaluate_surface_normal import \
     generate_quadratic_surface_normal_coeffs

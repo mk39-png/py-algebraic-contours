@@ -1,5 +1,4 @@
 import csv
-import json  # for testing
 import logging
 import math
 import pathlib  # used for testing
@@ -159,29 +158,6 @@ CHECK_VALIDITY: bool = False
 
 # Algebraic constrained values
 MAX_PATCH_RAY_INTERSECTIONS = 4
-
-# **********************
-# Debug/Helper Methods (keep here for now, especially when comparing later contours code)
-# **********************
-
-
-def load_json(filepath: pathlib.Path) -> list[dict] | list[list[dict]] | list[list[list]]:
-    """
-    Used by affine_manifold tests.
-    Parses a list of dataclasses.
-    """
-    obj: list[list[dict]] | list[dict] | list[list[list]] | None = None
-
-    with open(filepath, 'r', encoding='utf-8') as file:
-        try:
-            obj = json.load(file)
-        except Exception as e:
-            raise OSError(f"Error in JSON parsing at {filepath}") from e
-
-    if obj is None:
-        raise ValueError(f"Failure to read obj at file {filepath}")
-
-    return obj
 
 
 def deserialize_list_list_varying_lengths_float(filepath: pathlib.Path) -> list[list[float]]:

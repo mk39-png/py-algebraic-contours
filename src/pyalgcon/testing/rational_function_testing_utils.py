@@ -10,18 +10,10 @@ from typing import Any
 import numpy as np
 import numpy.testing as npt
 
-from pyalgcon.core.common import float_equal, load_json
+from pyalgcon.core.common import float_equal
 from pyalgcon.core.interval import Interval
 from pyalgcon.core.rational_function import RationalFunction
-
-# These utils are more for testing than anything else.
-# TODO: move/rename file to better reflect that this file is only for testing and not to be used for
-# rational_function.py itself.
-
-
-# TODO: rename filename to include _ prefix and move to _testing folder
-# rather than in utils...
-# B/c they are utils... but for testing...
+from pyalgcon.testing.debug import load_json
 
 
 def compare_rational_functions_from_file(filepath: pathlib.Path,

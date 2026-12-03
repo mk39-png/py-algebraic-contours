@@ -14,7 +14,8 @@ import pathlib
 
 from pyalgcon.contour_network.intersection_data import IntersectionData
 from pyalgcon.contour_network.intersection_heuristics import IntersectionStats
-from pyalgcon.core.common import float_equal, load_json
+from pyalgcon.core.common import float_equal
+from pyalgcon.testing.debug import load_json
 
 
 def compare_intersection_stats(filepath: pathlib.Path, intersection_stats_test: IntersectionStats) -> None:
