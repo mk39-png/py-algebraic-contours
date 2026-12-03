@@ -3,11 +3,6 @@ File for Interval class.
 """
 
 
-import numpy as np
-
-from pyalgcon.core.common import Vector1D
-
-
 class Interval:
     """
     Representation of an interval in R that can be bounded or unbounded
