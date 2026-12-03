@@ -11,8 +11,7 @@ from pyalgcon.core.common import (Matrix2x2f, Matrix3x2f, Matrix3x2r,
                                   Matrix3x2x2f, Matrix3x3f, Matrix12x3x3f,
                                   Matrix12x12f, Matrix12x12r, Matrix36x12f,
                                   Matrix36x36f, Vector2f, Vector12f)
-from pyalgcon.quadratic_spline_surface.PS12_patch_coeffs import \
-    PS12_PATCH_COEFFS
+from pyalgcon.quadratic_spline_surface.PS12_patch_coeffs import PS12_PATCH_COEFFS
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -298,6 +297,9 @@ def get_R_quad(uv: Matrix3x2f) -> Matrix36x36f:
     return R_quad
 
 
+IDX = ((np.arange(36) % 3) == 0)
+
+
 def get_S_weighted(A: float) -> Matrix36x36f:
     """
     Get barycentric patch triangle area matrix weighted by some arbitrary area A
@@ -306,17 +308,10 @@ def get_S_weighted(A: float) -> Matrix36x36f:
     """
     S: Matrix36x36f = np.zeros(shape=(36, 36), dtype=np.float64)
 
-    for i in range(36):
-        if (i % 3) == 0:
-            S[i, i] = 2 * A
-        else:
-            S[i, i] = A
-
-    for i in range(18):
-        S[i, i] = S[i, i] / 24
-
-    for i in range(18, 36):
-        S[i, i] = S[i, i] / 8
+    S[IDX, IDX] = 2 * A
+    S[~IDX, ~IDX] = A
+    S[:18, :18] /= 24
+    S[18:36, 18:36] /= 8
 
     return S
 
