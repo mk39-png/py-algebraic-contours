@@ -39,10 +39,6 @@ def test_compute_spline_surface_patch_ray_intersections_pencil_method(testing_fi
 
     for i in range(3162):
         # Deserialize parameters
-        spline_surface_patch: QuadraticSplineSurfacePatch = (
-            QuadraticSplineSurfacePatch.init_from_json_file(
-                filepath / "spline_surface_patch" / f"{i}.json"))
-
         spline_surface_patch: QuadraticSplineSurfacePatch = init_from_json_file(
             filepath / "spline_surface_patch" / f"{i}.json")
 
