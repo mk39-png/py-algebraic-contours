@@ -14,7 +14,8 @@ from pyalgcon.core.common import (Matrix2x3f, SpatialVector1d,
                                   compare_eigen_numpy_matrix,
                                   deserialize_eigen_matrix_csv_to_numpy)
 from pyalgcon.utils.projected_curve_networks_utils import (
-    SVGOutputMode, compare_segment_labels)
+    SVGOutputMode)
+from pyalgcon.testing.projected_curve_networks_testing_utils import compare_segment_labels
 
 logger: logging.Logger = logging.getLogger(__name__)
 
