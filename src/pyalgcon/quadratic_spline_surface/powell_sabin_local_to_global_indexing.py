@@ -216,9 +216,9 @@ def generate_global_edge_gradient_variables_start_index(num_variable_vertices: i
 # Global variable indices
 # ***********************
 @cache
-def _generate_global_vertex_position_variable_index(vertex_index: int,
-                                                    coord: int,
-                                                    dimension: int = 3) -> int:
+def generate_global_vertex_position_variable_index(vertex_index: int,
+                                                   coord: int,
+                                                   dimension: int = 3) -> int:
     """
     Used locally.
 
@@ -238,11 +238,11 @@ def _generate_global_vertex_position_variable_index(vertex_index: int,
 
 
 @cache
-def _generate_global_vertex_gradient_variable_index(num_variable_vertices: int,
-                                                    vertex_index: int,
-                                                    row: int,
-                                                    col: int,
-                                                    dimension: int = 3) -> int:
+def generate_global_vertex_gradient_variable_index(num_variable_vertices: int,
+                                                   vertex_index: int,
+                                                   row: int,
+                                                   col: int,
+                                                   dimension: int = 3) -> int:
     """
     Used locally.
 
@@ -440,42 +440,28 @@ def generate_six_split_local_to_global_map(global_vertex_indices: Vector3f,
     """
     assert len(global_vertex_indices) == 3
     dimension: int = 3
-    # TODO: check if having -1 initialized into local_to_global_map is the way to go
-    # TODO: seems like it since the below sets global_index to -1... somewhere.
-    # TODO: what if instead of list[int]... we use numpy arrays???
     local_to_global_map: Vector27f = np.full((27, ), -1)
 
     for local_vertex_index in range(3):
         global_vertex_index: int = global_vertex_indices[local_vertex_index]
 
-        # Add vertex position index values
-        for coord in range(dimension):
-            # TODO: check generate_local_vertex_position_variable_index
-            local_index: int = generate_local_vertex_position_variable_index(
-                local_vertex_index, coord, dimension)
-
-            global_index: int
-            if global_vertex_index < 0:
-                global_index = -1
-            else:
-                global_index = _generate_global_vertex_position_variable_index(
+        if global_vertex_index >= 0:
+            # Add vertex position index values
+            for coord in range(dimension):
+                local_index: int = generate_local_vertex_position_variable_index(
+                    local_vertex_index, coord, dimension)
+                global_index: int = generate_global_vertex_position_variable_index(
                     global_vertex_index, coord, dimension)
-
-            local_to_global_map[local_index] = global_index
-
-        # Add vertex gradient index values
-        for row in range(2):
-            for col in range(dimension):
-                local_index: int = generate_local_vertex_gradient_variable_index(
-                    local_vertex_index, row, col, dimension)
-                global_index: int
-                if global_vertex_index < 0:
-                    global_index = -1
-                else:
-                    global_index = _generate_global_vertex_gradient_variable_index(
-                        num_variable_vertices, global_vertex_index, row, col, dimension)
-
                 local_to_global_map[local_index] = global_index
+
+            # Add vertex gradient index values
+            for row in range(2):
+                for col in range(dimension):
+                    local_index: int = generate_local_vertex_gradient_variable_index(
+                        local_vertex_index, row, col, dimension)
+                    global_index = generate_global_vertex_gradient_variable_index(
+                        num_variable_vertices, global_vertex_index, row, col, dimension)
+                    local_to_global_map[local_index] = global_index
 
     return local_to_global_map
 

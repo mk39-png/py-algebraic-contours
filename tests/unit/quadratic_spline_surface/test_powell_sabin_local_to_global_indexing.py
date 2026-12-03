@@ -6,12 +6,14 @@ import pathlib
 
 import numpy as np
 import numpy.testing as npt
+import pytest
 
 from pyalgcon.core.affine_manifold import AffineManifold
-from pyalgcon.core.common import (ROWS, Index, Matrix2x3r, SpatialVector,
-                                  SpatialVector1d, TwelveSplitGradient,
-                                  TwelveSplitHessian, Vector1D, Vector36f,
-                                  Vector36i, Vector1296f, Vector1296i,
+from pyalgcon.core.common import (ROWS, Index, Matrix2x3r, MatrixNx3f,
+                                  MatrixXi, SpatialVector, SpatialVector1d,
+                                  TwelveSplitGradient, TwelveSplitHessian,
+                                  Vector1D, Vector3f, Vector27f, Vector36i,
+                                  Vector1296f, Vector1296i,
                                   compare_eigen_numpy_matrix,
                                   index_vector_complement)
 from pyalgcon.core.halfedge import Halfedge
@@ -19,6 +21,11 @@ from pyalgcon.quadratic_spline_surface.optimize_spline_surface import (
     generate_zero_edge_gradients, generate_zero_vertex_gradients)
 from pyalgcon.quadratic_spline_surface.powell_sabin_local_to_global_indexing import (
     build_variable_edge_indices_map, build_variable_vertex_indices_map,
+    generate_global_vertex_gradient_variable_index,
+    generate_global_vertex_position_variable_index,
+    generate_local_vertex_gradient_variable_index,
+    generate_local_vertex_position_variable_index,
+    generate_six_split_local_to_global_map,
     generate_twelve_split_variable_value_vector, update_energy_quadratic)
 
 
@@ -256,3 +263,55 @@ def test_update_energy_quadratic():
     npt.assert_allclose(derivatives_test, derivatives_control)
     npt.assert_allclose(np.array(hessian_entries_test),
                         np.array(hessian_entries_control))
+
+
+@pytest.mark.smoke
+def test_generate_six_split_local_to_global_map() -> None:
+    def generate_six_split_local_to_global_map_control(global_vertex_indices: Vector3f,
+                                                       num_variable_vertices: int) -> Vector27f:
+        assert len(global_vertex_indices) == 3
+        dimension: int = 3
+        local_to_global_map: Vector27f = np.full((27, ), -1)
+
+        for local_vertex_index in range(3):
+            global_vertex_index: int = global_vertex_indices[local_vertex_index]
+
+            # Add vertex position index values
+            for coord in range(dimension):
+                local_index: int = generate_local_vertex_position_variable_index(
+                    local_vertex_index, coord, dimension)
+
+                global_index: int
+                if global_vertex_index < 0:
+                    global_index = -1
+                else:
+                    global_index = generate_global_vertex_position_variable_index(
+                        global_vertex_index, coord, dimension)
+
+                local_to_global_map[local_index] = global_index
+
+            # Add vertex gradient index values
+            for row in range(2):
+                for col in range(dimension):
+                    local_index: int = generate_local_vertex_gradient_variable_index(
+                        local_vertex_index, row, col, dimension)
+                    global_index: int
+                    if global_vertex_index < 0:
+                        global_index = -1
+                    else:
+                        global_index = generate_global_vertex_gradient_variable_index(
+                            num_variable_vertices, global_vertex_index, row, col, dimension)
+
+                    local_to_global_map[local_index] = global_index
+
+        return local_to_global_map
+
+    global_vertex_indices: MatrixNx3f = np.random.standard_normal((1000, 3)) * 1000
+    num_variable_vertices: MatrixXi = np.arange(1000)
+    for i in range(1000):
+        test: Vector27f = generate_six_split_local_to_global_map(
+            global_vertex_indices[i], num_variable_vertices[i])
+        control: Vector27f = generate_six_split_local_to_global_map_control(
+            global_vertex_indices[i], num_variable_vertices[i])
+
+        npt.assert_allclose(test, control)
