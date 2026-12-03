@@ -12,7 +12,7 @@ import numpy as np
 
 from pyalgcon.core.common import (PLANAR_BOUNDING_BOX_PRECISION, Matrix4x2f,
                                   Matrix5x2f, Matrix5x3f, Matrix5x5f,
-                                  PlanarPoint1d, SpatialVector1d, Vector5f,
+                                  PlanarPoint1d, Vector5f,
                                   compute_point_cloud_bounding_box,
                                   float_equal)
 from pyalgcon.core.rational_function import RationalFunction
@@ -48,22 +48,24 @@ def _are_disjoint_bounding_boxes(first_box_lower_left_point: PlanarPoint1d,
     assert second_box_upper_right_point.shape == (2, )
 
     # Extract points
-    min_x_0: float = first_box_lower_left_point[0]
-    min_y_0: float = first_box_lower_left_point[1]
-    max_x_0: float = first_box_upper_right_point[0]
-    max_y_0: float = first_box_upper_right_point[1]
-    min_x_1: float = second_box_lower_left_point[0]
-    min_y_1: float = second_box_lower_left_point[1]
-    max_x_1: float = second_box_upper_right_point[0]
-    max_y_1: float = second_box_upper_right_point[1]
-
     # Check if boxes are disjoint
+    min_x_0: float = first_box_lower_left_point[0]
+    max_x_1: float = second_box_upper_right_point[0]
     if min_x_0 > max_x_1:
         return True
+
+    max_x_0: float = first_box_upper_right_point[0]
+    min_x_1: float = second_box_lower_left_point[0]
     if min_x_1 > max_x_0:
         return True
+
+    min_y_0: float = first_box_lower_left_point[1]
+    max_y_1: float = second_box_upper_right_point[1]
     if min_y_0 > max_y_1:
         return True
+
+    max_y_0: float = first_box_upper_right_point[1]
+    min_y_1: float = second_box_lower_left_point[1]
     if min_y_1 > max_y_0:
         return True
 
@@ -544,7 +546,8 @@ def are_nonintersecting_by_heuristic_bounding_box(
     # Check bezier bounding boxes
     if _are_disjoint_bezier_bounding_boxes_bounding_boxes(first_bounding_box,
                                                           second_bounding_box):
-        logger.info("Bezier bounding boxes do not overlap")
+        if __debug__:
+            logger.info("Bezier bounding boxes do not overlap")
         intersection_stats_ref.num_bezier_nonoverlaps += 1
         return True
 
