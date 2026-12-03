@@ -86,18 +86,14 @@ class Halfedge:
 
     def __init__(self, F: MatrixNx3i) -> None:
         """
-        TODO: deal with actually default constructor where Default trivial halfedge is made.
         Build halfedge mesh from mesh faces F with.
 
         :param F: faces to build halfedge mesh from
         :type F: MatrixNx3i
         """
-
-        # Why does this start off with clear when nothing exists yet?
-        # NOTE: ensuring that F is a matrix rather than a vector...
+        # NOTE: ensuring that F is a matrix rather than a vector.
         assert F.ndim > 1
 
-        # TODO: store F into m_F
         self._F = F
         num_faces: int = F.shape[0]
         num_vertices: int = F.max() + 1
