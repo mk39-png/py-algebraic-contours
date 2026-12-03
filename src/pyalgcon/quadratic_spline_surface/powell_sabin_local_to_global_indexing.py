@@ -12,6 +12,7 @@ be applied.
 Used by optimize_spline_surface.py
 """
 import logging
+from functools import cache
 from typing import Literal
 
 import numpy as np
@@ -33,7 +34,6 @@ logger: logging.Logger = logging.getLogger(__name__)
 # *******************
 # Local block indices
 # *******************
-
 
 def generate_local_vertex_position_variables_start_index(vertex_index: int,
                                                          dimension: int = 3) -> int:
@@ -69,6 +69,7 @@ def generate_local_edge_gradient_variables_start_index(edge_index: int,
 # Local variable indices
 # **********************
 
+@cache
 def generate_local_vertex_position_variable_index(face_vertex_index: int,
                                                   coord: int,
                                                   dimension: int = 3) -> int:
@@ -90,6 +91,7 @@ def generate_local_vertex_position_variable_index(face_vertex_index: int,
     return start_index + coord
 
 
+@cache
 def generate_local_vertex_gradient_variable_index(face_vertex_index: int,
                                                   row: int,
                                                   col: int,
@@ -114,6 +116,7 @@ def generate_local_vertex_gradient_variable_index(face_vertex_index: int,
     return start_index + matrix_index
 
 
+@cache
 def generate_local_edge_gradient_variable_index(face_edge_index: int,
                                                 coord: int,
                                                 dimension: int = 3) -> int:
@@ -140,6 +143,7 @@ def generate_local_edge_gradient_variable_index(face_edge_index: int,
 # Global block indices
 # ********************
 
+@cache
 def generate_global_vertex_position_variables_block_start_index() -> Literal[0]:
     """
     Get the start index of the block of vertex position variable indices
@@ -147,6 +151,7 @@ def generate_global_vertex_position_variables_block_start_index() -> Literal[0]:
     return 0
 
 
+@cache
 def generate_global_vertex_gradient_variables_block_start_index(num_variable_vertices: int,
                                                                 dimension: int) -> int:
     """
@@ -157,6 +162,7 @@ def generate_global_vertex_gradient_variables_block_start_index(num_variable_ver
     return dimension * num_variable_vertices
 
 
+@cache
 def generate_global_edge_gradient_variables_block_start_index(num_variable_vertices: int,
                                                               dimension: int) -> int:
     """ 
@@ -167,6 +173,7 @@ def generate_global_edge_gradient_variables_block_start_index(num_variable_verti
     return 3 * dimension * num_variable_vertices
 
 
+@cache
 def generate_global_vertex_position_variables_start_index(vertex_index: int,
                                                           dimension: int) -> int:
     """
@@ -178,6 +185,7 @@ def generate_global_vertex_position_variables_start_index(vertex_index: int,
     return start_index + relative_vertex_index
 
 
+@cache
 def generate_global_vertex_gradient_variables_start_index(num_variable_vertices: int,
                                                           vertex_index: int, dimension: int) -> int:
     """
@@ -190,6 +198,7 @@ def generate_global_vertex_gradient_variables_start_index(num_variable_vertices:
     return start_index + relative_vertex_index
 
 
+@cache
 def generate_global_edge_gradient_variables_start_index(num_variable_vertices: int,
                                                         edge_index: int,
                                                         dimension: int) -> int:
@@ -206,6 +215,7 @@ def generate_global_edge_gradient_variables_start_index(num_variable_vertices: i
 # ***********************
 # Global variable indices
 # ***********************
+@cache
 def _generate_global_vertex_position_variable_index(vertex_index: int,
                                                     coord: int,
                                                     dimension: int = 3) -> int:
@@ -227,6 +237,7 @@ def _generate_global_vertex_position_variable_index(vertex_index: int,
     return start_index + coord
 
 
+@cache
 def _generate_global_vertex_gradient_variable_index(num_variable_vertices: int,
                                                     vertex_index: int,
                                                     row: int,
@@ -253,6 +264,7 @@ def _generate_global_vertex_gradient_variable_index(num_variable_vertices: int,
     return start_index + matrix_index
 
 
+@cache
 def generate_global_edge_gradient_variable_index(num_variable_vertices: int,
                                                  edge_index: int,
                                                  coord: int,
