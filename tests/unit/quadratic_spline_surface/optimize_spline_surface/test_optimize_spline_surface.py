@@ -14,8 +14,7 @@ from scipy.sparse import csr_matrix
 from pyalgcon.core.affine_manifold import AffineManifold
 from pyalgcon.core.common import (ROWS, Matrix2x3f, Matrix2x3r, MatrixNx3f,
                                   MatrixXf, SpatialVector, SpatialVector1d,
-                                  Vector1D, compare_eigen_numpy_matrix,
-                                  deserialize_eigen_matrix_csv_to_numpy,
+                                  Vector1D, deserialize_eigen_matrix_csv_to_numpy,
                                   float_equal, index_vector_complement)
 from pyalgcon.core.halfedge import Halfedge
 from pyalgcon.quadratic_spline_surface.optimize_spline_surface import (
@@ -26,6 +25,7 @@ from pyalgcon.quadratic_spline_surface.optimize_spline_surface import (
     optimize_twelve_split_spline_surface, shift_array)
 from pyalgcon.quadratic_spline_surface.twelve_split_spline import \
     TwelveSplitSplineSurface
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 
 
 def test_compute_local_twelve_split_energy_quadratic() -> None:

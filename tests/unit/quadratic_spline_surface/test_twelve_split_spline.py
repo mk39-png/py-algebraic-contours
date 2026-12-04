@@ -20,8 +20,7 @@ from pyalgcon.core.bivariate_quadratic_function import \
 from pyalgcon.core.common import (DISCRETIZATION_LEVEL, SKY_BLUE, Matrix3x2f,
                                   Matrix6x3r, MatrixNx3f, MatrixXf, MatrixXi,
                                   PlanarPoint1d, SpatialVector,
-                                  SpatialVector1d, compare_eigen_numpy_matrix,
-                                  vector_equal)
+                                  SpatialVector1d, vector_equal)
 from pyalgcon.core.convex_polygon import ConvexPolygon
 from pyalgcon.quadratic_spline_surface.optimize_spline_surface import (
     OptimizationParameters, build_twelve_split_spline_energy_system,
@@ -35,6 +34,7 @@ from pyalgcon.quadratic_spline_surface.twelve_split_spline import (
     generate_twelve_split_spline_patch_patch_boundaries,
     generate_twelve_split_spline_patch_patch_to_corner_map,
     generate_twelve_split_spline_patch_surface_mapping)
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 from pyalgcon.utils.generate_position_data import (
     QuadraticGradientFunction, QuadraticPositionFunction,
     generate_parametric_affine_manifold_corner_data,

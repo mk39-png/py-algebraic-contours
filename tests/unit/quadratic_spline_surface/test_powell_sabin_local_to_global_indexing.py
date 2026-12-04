@@ -14,7 +14,6 @@ from pyalgcon.core.common import (ROWS, Index, Matrix2x3r, MatrixNx3f,
                                   TwelveSplitGradient, TwelveSplitHessian,
                                   Vector1D, Vector3f, Vector27f, Vector36i,
                                   Vector1296f, Vector1296i,
-                                  compare_eigen_numpy_matrix,
                                   index_vector_complement)
 from pyalgcon.core.halfedge import Halfedge
 from pyalgcon.quadratic_spline_surface.optimize_spline_surface import (
@@ -27,6 +26,7 @@ from pyalgcon.quadratic_spline_surface.powell_sabin_local_to_global_indexing imp
     generate_local_vertex_position_variable_index,
     generate_six_split_local_to_global_map,
     generate_twelve_split_variable_value_vector, update_energy_quadratic)
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 
 
 def test_generate_twelve_split_variable_value_vector(testing_fileinfo,

@@ -14,13 +14,12 @@ from pyalgcon.contour_network.compute_intersections import (
 from pyalgcon.contour_network.intersection_data import IntersectionData
 from pyalgcon.contour_network.intersection_heuristics import IntersectionStats
 from pyalgcon.core.common import (Matrix5x2f, Matrix5x3f, MatrixNx2f,
-                                  PlanarPoint1d, Vector5f,
-                                  compare_eigen_numpy_matrix,
-                                  deserialize_eigen_matrix_csv_to_numpy)
+                                  PlanarPoint1d, Vector5f, deserialize_eigen_matrix_csv_to_numpy)
 from pyalgcon.core.rational_function import RationalFunction
 from pyalgcon.testing.compute_intersections_testing_utils import (
     compare_intersection_stats, deserialize_intersection_stats,
     deserialize_list_list_intersection_data)
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 from pyalgcon.testing.rational_function_testing_utils import \
     deserialize_rational_functions_from_file
 

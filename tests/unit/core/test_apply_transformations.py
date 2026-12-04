@@ -15,8 +15,8 @@ from pyalgcon.core.apply_transformation import (
     apply_transformation_to_vertices,
     apply_transformation_to_vertices_in_place)
 from pyalgcon.core.common import (Matrix3x3f, Matrix4x4f, MatrixNx3f,
-                                  compare_eigen_numpy_matrix,
                                   deserialize_eigen_matrix_csv_to_numpy)
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 
 logger: logging.Logger = logging.getLogger(__name__)
 

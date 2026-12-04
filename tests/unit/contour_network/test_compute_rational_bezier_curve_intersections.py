@@ -13,8 +13,8 @@ from pyalgcon.contour_network.compute_rational_bezier_curve_intersection import 
     _clipfatline, find_intersections_bezier_clipping)
 from pyalgcon.core.common import (FIND_INTERSECTIONS_BEZIER_CLIPPING_PRECISION,
                                   Matrix5x3f, MatrixNx2f, SpatialVector1d,
-                                  Vector2f, compare_eigen_numpy_matrix,
-                                  deserialize_eigen_matrix_csv_to_numpy)
+                                  Vector2f, deserialize_eigen_matrix_csv_to_numpy)
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 
 
 @pytest.mark.filterwarnings("ignore:loadtxt")

@@ -11,17 +11,15 @@ import numpy as np
 from pyalgcon.contour_network.compute_cusps import (
     compute_boundary_cusps_testing, compute_cusp_by_one_patch_testing,
     compute_cusp_start_end_points_testing, compute_spline_surface_cusps)
-from pyalgcon.core.common import (Vector1D, compare_eigen_numpy_matrix,
-                                  compare_list_list_varying_lengths_float,
-                                  deserialize_eigen_matrix_csv_to_numpy)
+from pyalgcon.core.common import (Vector1D, deserialize_eigen_matrix_csv_to_numpy)
 from pyalgcon.core.conic import Conic
 from pyalgcon.core.rational_function import RationalFunction
 from pyalgcon.quadratic_spline_surface.twelve_split_spline import \
     TwelveSplitSplineSurface
 from pyalgcon.testing.conic_testing_utils import deserialize_conics_from_file
 from pyalgcon.testing.debug import (
-    compare_list_list_varying_lengths_float_from_file,
-    deserialize_list_list_varying_lengths_from_file)
+    compare_eigen_numpy_matrix, compare_list_list_varying_lengths_float,
+    compare_list_list_varying_lengths_float_from_file, deserialize_list_list_varying_lengths_from_file)
 from pyalgcon.testing.rational_function_testing_utils import \
     deserialize_rational_functions_from_file
 

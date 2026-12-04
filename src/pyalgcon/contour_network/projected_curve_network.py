@@ -16,10 +16,9 @@ from pyalgcon.contour_network.write_output import (add_curve_to_svg,
                                                    write_planar_curve_segment,
                                                    write_planar_point)
 from pyalgcon.core.abstract_curve_network import AbstractCurveNetwork
-from pyalgcon.core.common import (CHECK_VALIDITY, PLACEHOLDER_VALUE, Color,
+from pyalgcon.core.common import (CHECK_VALIDITY, PLACEHOLDER_VALUE, Color, MatrixNx2i, MatrixNx3f,
                                   MatrixXf, NodeIndex, PlanarPoint1d,
-                                  SegmentIndex, SpatialVector1d, Vector3f,
-                                  Vector3i, convert_nested_vector_to_matrix,
+                                  SegmentIndex, SpatialVector1d, Vector3i, convert_nested_vector_to_matrix,
                                   convert_polylines_to_edges, todo)
 from pyalgcon.core.conic import Conic
 from pyalgcon.core.generate_colormap import generate_random_category_colormap

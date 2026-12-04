@@ -8,9 +8,8 @@ import numpy as np
 import pytest
 
 from pyalgcon.core.abstract_curve_network import AbstractCurveNetwork
-from pyalgcon.core.common import (NodeIndex, SegmentIndex,
-                                  compare_eigen_numpy_matrix,
-                                  deserialize_eigen_matrix_csv_to_numpy)
+from pyalgcon.core.common import (NodeIndex, SegmentIndex, deserialize_eigen_matrix_csv_to_numpy)
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 
 
 #

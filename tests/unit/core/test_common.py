@@ -5,19 +5,21 @@ Test common methods
 import pathlib
 
 import numpy as np
-import numpy.testing as npt
 import numpy.linalg as LA
+import numpy.testing as npt
 import pytest
 
 from pyalgcon.core.affine_manifold import AffineManifold
-from pyalgcon.core.common import (ROWS, Matrix3x3f, MatrixNx3f, SpatialVector1d, Vector2f,
-                                  Vector3f, angle_from_length, angle_from_positions,
-                                  compare_eigen_numpy_matrix, compute_point_cloud_bounding_box,
-                                  convert_nested_vector_to_matrix, cross_product, float_equal,
+from pyalgcon.core.common import (ROWS, Matrix3x3f, MatrixNx3f,
+                                  SpatialVector1d, Vector2f, Vector3f,
+                                  angle_from_length, angle_from_positions,
+                                  compute_point_cloud_bounding_box,
+                                  convert_nested_vector_to_matrix,
+                                  cross_product, float_equal,
                                   index_vector_complement)
 from pyalgcon.core.common_c import cross_product as cross_product_c
 from pyalgcon.core.halfedge import Halfedge
-
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 
 # *******************
 # Test Methods

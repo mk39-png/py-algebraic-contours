@@ -6,11 +6,10 @@ import pathlib
 
 import numpy as np
 
-from pyalgcon.core.common import (Matrix3x2f, SpatialVector1d, Vector3f,
-                                  compare_eigen_numpy_matrix,
-                                  deserialize_eigen_matrix_csv_to_numpy,
+from pyalgcon.core.common import (Matrix3x2f, SpatialVector1d, Vector3f, deserialize_eigen_matrix_csv_to_numpy,
                                   float_equal)
 from pyalgcon.core.rational_function import RationalFunction
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 from pyalgcon.testing.rational_function_testing_utils import \
     deserialize_rational_functions_from_file
 

@@ -11,12 +11,10 @@ import numpy as np
 from pyalgcon.contour_network.intersection_heuristics import (
     compute_bezier_bounding_box, compute_bounding_box_hash_table,
     compute_homogeneous_bezier_points_over_interval)
-from pyalgcon.core.common import (Matrix5x3f, PlanarPoint1d,
-                                  compare_eigen_numpy_matrix,
-                                  compare_list_list_varying_lengths,
-                                  deserialize_eigen_matrix_csv_to_numpy)
+from pyalgcon.core.common import (Matrix5x3f, PlanarPoint1d, deserialize_eigen_matrix_csv_to_numpy)
 from pyalgcon.core.rational_function import RationalFunction
-from pyalgcon.testing.debug import load_json
+from pyalgcon.testing.debug import (compare_eigen_numpy_matrix,
+                                    compare_list_list_varying_lengths, load_json)
 from pyalgcon.testing.rational_function_testing_utils import \
     deserialize_rational_functions_from_file
 

@@ -13,10 +13,10 @@ from pyalgcon.contour_network.compute_closed_contours import (
     _point_distance_squared, compute_closed_contours)
 # from pyalgcon.contour_network.compute_closed_contours_c import \
 #     point_distance_squared as point_distance_squared_c
-from pyalgcon.core.common import (compare_eigen_numpy_matrix,
-                                  compare_list_list_varying_lengths,
-                                  float_equal)
+from pyalgcon.core.common import float_equal
 from pyalgcon.core.rational_function import RationalFunction
+from pyalgcon.testing.debug import (compare_eigen_numpy_matrix,
+                                    compare_list_list_varying_lengths)
 from pyalgcon.testing.rational_function_testing_utils import \
     deserialize_rational_functions_from_file
 

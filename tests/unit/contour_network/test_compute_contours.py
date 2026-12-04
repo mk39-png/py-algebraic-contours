@@ -13,9 +13,7 @@ from pyalgcon.contour_network.compute_contours import (
     compute_spline_surface_contours_and_boundaries, pad_contours)
 from pyalgcon.contour_network.contour_network import InvisibilityParameters
 from pyalgcon.contour_network.intersection_data import IntersectionData
-from pyalgcon.core.common import (Matrix3x3f, PatchIndex,
-                                  compare_eigen_numpy_matrix,
-                                  deserialize_eigen_matrix_csv_to_numpy)
+from pyalgcon.core.common import (Matrix3x3f, PatchIndex, deserialize_eigen_matrix_csv_to_numpy)
 from pyalgcon.core.conic import Conic
 from pyalgcon.core.rational_function import RationalFunction
 from pyalgcon.quadratic_spline_surface.twelve_split_spline import \
@@ -24,6 +22,7 @@ from pyalgcon.testing.compute_intersections_testing_utils import \
     compare_list_list_intersection_data_from_file
 from pyalgcon.testing.conic_testing_utils import (compare_conics_from_file,
                                                   deserialize_conics_from_file)
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 from pyalgcon.testing.rational_function_testing_utils import (
     compare_rational_functions_from_file,
     deserialize_rational_functions_from_file)

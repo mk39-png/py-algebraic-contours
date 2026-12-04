@@ -11,9 +11,9 @@ from pyalgcon.core.affine_manifold import (AffineManifold,
                                            ParametricAffineManifold,
                                            VertexManifoldChart)
 from pyalgcon.core.common import (Index, Matrix2x2f, MatrixXf, MatrixXi,
-                                  PlanarPoint, compare_eigen_numpy_matrix,
-                                  float_equal, vector_equal)
+                                  PlanarPoint, float_equal, vector_equal)
 from pyalgcon.testing.debug import (compare_edge_charts_from_file,
+                                    compare_eigen_numpy_matrix,
                                     compare_face_charts_from_file,
                                     compare_vertex_charts_from_file)
 

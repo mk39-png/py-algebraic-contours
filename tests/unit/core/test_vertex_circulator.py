@@ -9,10 +9,10 @@ import igl
 import numpy as np
 
 from pyalgcon.core.common import (MatrixNx3f, MatrixNx3i, MatrixXf, MatrixXi,
-                                  compare_eigen_numpy_matrix,
-                                  compare_list_list_varying_lengths,
                                   vector_contains)
 from pyalgcon.core.vertex_circulator import VertexCirculator
+from pyalgcon.testing.debug import (compare_eigen_numpy_matrix,
+                                    compare_list_list_varying_lengths)
 from pyalgcon.utils.generate_shapes import (generate_minimal_torus_VF,
                                             generate_tetrahedron_VF)
 

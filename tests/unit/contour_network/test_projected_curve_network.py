@@ -10,25 +10,27 @@ from pyalgcon.contour_network.intersection_data import IntersectionData
 from pyalgcon.contour_network.projected_curve_network import \
     ProjectedCurveNetwork
 from pyalgcon.core.abstract_curve_network import AbstractCurveNetwork
-from pyalgcon.core.common import (NodeIndex, SegmentIndex,
-                                  compare_eigen_numpy_matrix,
-                                  compare_list_list_varying_lengths,
-                                  deserialize_eigen_matrix_csv_to_numpy,
-                                  deserialize_list_list_varying_lengths,
-                                  deserialize_list_list_varying_lengths_float)
+from pyalgcon.core.common import (NodeIndex, SegmentIndex, deserialize_eigen_matrix_csv_to_numpy)
 from pyalgcon.core.conic import Conic
 from pyalgcon.core.rational_function import RationalFunction
 from pyalgcon.testing.compute_intersections_testing_utils import (
     compare_list_list_intersection_data_from_file,
     deserialize_list_list_intersection_data)
 from pyalgcon.testing.conic_testing_utils import deserialize_conics_from_file
+from pyalgcon.testing.debug import (
+    compare_eigen_numpy_matrix, compare_list_list_varying_lengths, deserialize_list_list_varying_lengths,
+    deserialize_list_list_varying_lengths_float)
+from pyalgcon.testing.projected_curve_networks_testing_utils import (
+    _deserialize_list_node_geometry, _deserialize_list_segment_geometry,
+    compare_list_node_geometry, compare_list_segment_geometry,
+    deserialize_segment_labels)
 from pyalgcon.testing.rational_function_testing_utils import \
     deserialize_rational_functions_from_file
 from pyalgcon.utils.projected_curve_networks_utils import (
-    NodeGeometry, SegmentGeometry, build_projected_curve_network_without_intersections,
-    connect_segment_intersections, remove_redundant_intersections, split_segments_at_cusps,
-    split_segments_at_intersections)
-from pyalgcon.testing.projected_curve_networks_testing_utils import _deserialize_list_node_geometry, _deserialize_list_segment_geometry, compare_list_node_geometry, compare_list_segment_geometry, deserialize_segment_labels
+    NodeGeometry, SegmentGeometry,
+    build_projected_curve_network_without_intersections,
+    connect_segment_intersections, remove_redundant_intersections,
+    split_segments_at_cusps, split_segments_at_intersections)
 
 # ************************
 # Main Test Cases

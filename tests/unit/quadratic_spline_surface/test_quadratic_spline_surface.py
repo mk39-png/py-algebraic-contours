@@ -7,14 +7,14 @@ import pathlib
 import numpy as np
 
 from pyalgcon.core.common import (MatrixNx3f, MatrixNx3i, PlanarPoint1d,
-                                  SpatialVector1d, compare_eigen_numpy_matrix,
+                                  SpatialVector1d,
                                   convert_nested_vector_to_matrix,
-                                  convert_polylines_to_edges,
-                                  deserialize_eigen_matrix_csv_to_numpy)
+                                  convert_polylines_to_edges, deserialize_eigen_matrix_csv_to_numpy)
 from pyalgcon.quadratic_spline_surface.quadratic_spline_surface import (
     QuadraticSplineSurface, SurfaceDiscretizationParameters)
 from pyalgcon.quadratic_spline_surface.twelve_split_spline import \
     TwelveSplitSplineSurface
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 
 
 def test_compute_hash_indices(testing_fileinfo,

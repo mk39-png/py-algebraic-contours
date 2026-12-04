@@ -11,11 +11,11 @@ import pytest
 from pyalgcon.contour_network.contour_network import (ContourNetwork,
                                                       _build_contour_labels)
 from pyalgcon.core.common import (Matrix2x3f, SpatialVector1d,
-                                  compare_eigen_numpy_matrix,
                                   deserialize_eigen_matrix_csv_to_numpy)
-from pyalgcon.utils.projected_curve_networks_utils import (
-    SVGOutputMode)
-from pyalgcon.testing.projected_curve_networks_testing_utils import compare_segment_labels
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
+from pyalgcon.testing.projected_curve_networks_testing_utils import \
+    compare_segment_labels
+from pyalgcon.utils.projected_curve_networks_utils import SVGOutputMode
 
 logger: logging.Logger = logging.getLogger(__name__)
 

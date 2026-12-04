@@ -5,23 +5,19 @@ Ray Intersection Tests
 import pathlib
 
 import numpy as np
-import numpy.testing as npt
 import pytest
 
 from pyalgcon.contour_network.compute_ray_intersections import (
     compute_spline_surface_ray_intersections, partition_ray_intersections)
-from pyalgcon.contour_network.compute_ray_intersections_pencil_method import \
-    compute_spline_surface_patch_ray_intersections_pencil_method
 from pyalgcon.core.common import (Matrix2x2f, Matrix2x3f, Matrix3x2f,
                                   Matrix6x3f, PatchIndex, PlanarPoint1d,
-                                  SpatialVector1d, compare_eigen_numpy_matrix,
-                                  deserialize_eigen_matrix_csv_to_numpy,
-                                  float_equal, todo)
+                                  SpatialVector1d, deserialize_eigen_matrix_csv_to_numpy)
 from pyalgcon.core.convex_polygon import ConvexPolygon
 from pyalgcon.quadratic_spline_surface.quadratic_spline_surface_patch import \
     QuadraticSplineSurfacePatch
 from pyalgcon.quadratic_spline_surface.twelve_split_spline import \
     TwelveSplitSplineSurface
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 
 
 @pytest.mark.filterwarnings("ignore:loadtxt")

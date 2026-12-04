@@ -15,10 +15,10 @@ from pyalgcon.contour_network.compute_ray_intersections_pencil_method import (
     compute_spline_surface_patch_ray_intersections_pencil_method,
     pencil_first_part, solve_quadratic_quadratic_equation_pencil_method)
 from pyalgcon.core.common import (Matrix2x3f, PlanarPoint1d, Vector6f,
-                                  compare_intersection_points,
                                   deserialize_eigen_matrix_csv_to_numpy)
 from pyalgcon.quadratic_spline_surface.quadratic_spline_surface_patch import \
     QuadraticSplineSurfacePatch
+from pyalgcon.testing.debug import compare_intersection_points
 from pyalgcon.testing.quadratic_spline_surface_patch_testing_utils import \
     init_from_json_file
 

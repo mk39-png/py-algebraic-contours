@@ -10,9 +10,9 @@ import igl
 import numpy as np
 import pytest
 
-from pyalgcon.core.common import (Index, MatrixNx3i, MatrixXf, MatrixXi,
-                                  compare_eigen_numpy_matrix)
+from pyalgcon.core.common import Index, MatrixNx3i, MatrixXf, MatrixXi
 from pyalgcon.core.halfedge import Halfedge
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 
 
 @pytest.mark.integration

@@ -19,14 +19,14 @@ import pytest
 
 from pyalgcon.core.affine_manifold import AffineManifold
 from pyalgcon.core.common import (Matrix2x3r, MatrixNx3f, MatrixXi,
-                                  SpatialVector, SpatialVector1d,
-                                  compare_eigen_numpy_matrix)
+                                  SpatialVector, SpatialVector1d)
 from pyalgcon.quadratic_spline_surface.optimize_spline_surface import (
     OptimizationParameters, build_twelve_split_energy_quadratic_params)
 from pyalgcon.quadratic_spline_surface.powell_sabin_local_to_global_indexing import \
     build_face_variable_vector
 from pyalgcon.quadratic_spline_surface.twelve_split_spline import \
     TwelveSplitSplineSurface
+from pyalgcon.testing.debug import compare_eigen_numpy_matrix
 
 
 #

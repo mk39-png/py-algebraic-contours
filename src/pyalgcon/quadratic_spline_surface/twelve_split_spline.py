@@ -436,7 +436,7 @@ class TwelveSplitSplineSurface(QuadraticSplineSurface):
         :return patch_boundary_edges: edges of the patch triangle domains that are boundaries
         """
         F: MatrixNx3i = self._affine_manifold.faces
-        face_to_patch_indices = self._face_to_patch_indices
+        face_to_patch_indices: list[list[int]] = self._face_to_patch_indices
 
         logger.info("Computing patch boundary edges for mesh with %s faces", F.shape[ROWS])  # rows
         patch_boundary_edges: list[tuple[int, int]] = []
